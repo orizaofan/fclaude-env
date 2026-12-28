@@ -1,0 +1,22 @@
+[Unit]
+Description=Prism local model adapter
+After=docker.service prism-console.service
+Wants=prism-console.service
+
+[Service]
+User=@SERVICE_USER@
+WorkingDirectory=@PROJECT_DIR@
+ExecStart=/usr/bin/python3 -IB scripts/prism_model.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@PROJECT_DIR@/.runtime/net
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

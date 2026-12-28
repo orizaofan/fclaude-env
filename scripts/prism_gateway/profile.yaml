@@ -1,0 +1,43 @@
+network_policy:
+  mode: "observe"
+  allow_domains:
+    - "api.anthropic.com"
+    - "claude.ai"
+    - "claude.com"
+    - "console.anthropic.com"
+    - "platform.claude.com"
+    - "registry.npmjs.org"
+    - "pypi.org"
+    - "files.pythonhosted.org"
+    - "github.com"
+    - "api.github.com"
+    - "raw.githubusercontent.com"
+    - "objects.githubusercontent.com"
+    - "ipinfo.io"
+    - "api.ipify.org"
+    - "cloudflare.com"
+    - "1.1.1.1"
+  # Only these exact HTTPS origins may receive credentials and request bodies.
+  sensitive_hosts:
+    - "api.anthropic.com"
+    - "claude.ai"
+    - "claude.com"
+    - "sso.claude.com"
+    - "console.anthropic.com"
+    - "platform.claude.com"
+  block_domains: []
+  passthrough_domains: []
+
+telemetry:
+  mode: "audit"
+  hosts:
+    - "datadoghq.com"
+    - "browser-intake-us5-datadoghq.com"
+    - "http-intake.logs.us5.datadoghq.com"
+    - "statsig.anthropic.com"
+    - "sentry.io"
+    - "o1158394.ingest.sentry.io"
+    - "api.segment.io"
+    - "us.i.posthog.com"
+  endpoints:
+    - "api.anthropic.com/api/event_logging"

@@ -1,0 +1,90 @@
+name: Build runsc-stealth (gVisor Layer B)
+
+on:
+  workflow_dispatch:
+    inputs:
+      gvisor_ref:
+        description: "Upstream google/gvisor git ref/tag (e.g. master or release-20261223.0)"
+        required: false
+        default: "master"
+
+permissions:
+  contents: write
+
+jobs:
+  build-amd64:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout fclaude
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout upstream google/gvisor
+        uses: actions/checkout@v4
+        with:
+          repository: google/gvisor
+          ref: ${{ inputs.gvisor_ref || 'master' }}
+          path: gvisor-src
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Apply fclaude Layer B stealth patches
+        run: python3 gvisor-stealth/apply_patch.py gvisor-src
+
+      - name: Run stealth unit tests
+        working-directory: gvisor-src
+        run: bazel test //pkg/sentry/kernel/version:version_test --test_output=errors
+
+      - name: Build runsc-stealth with Bazel
+        working-directory: gvisor-src
+        run: |
+          git rev-parse HEAD
+          # Current gVisor executes Sentry from gvisor-bin next to runsc.
+          bazel build -c opt //:release
+          mkdir -p ../dist
+          cp -L bazel-bin/release/runsc ../dist/runsc-stealth-linux-amd64
+          cp -RL bazel-bin/release/gvisor-bin ../dist/
+          cd ../dist
+          test -s gvisor-bin/gvisor_sentry
+          chmod +x runsc-stealth-linux-amd64 gvisor-bin/*
+          ./runsc-stealth-linux-amd64 --version
+          sha256sum runsc-stealth-linux-amd64 > runsc-stealth-linux-amd64.sha256
+          sha256sum gvisor-bin/* > gvisor-bin.sha256
+          cat *.sha256
+
+      - name: Upload runsc-stealth artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: runsc-stealth-linux-amd64
+          path: dist/
+
+      - name: Publish verified bundle to orphan branch runsc-stealth-dist
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          XZ_OPT: "-T0 -6"
+        run: |
+          set -euo pipefail
+          GVISOR_SHA="$(git -C gvisor-src rev-parse HEAD)"
+          STAGE="$(mktemp -d)"
+          tar -C dist -cJf "${STAGE}/runsc-stealth-linux-amd64.tar.xz" \
+            runsc-stealth-linux-amd64 \
+            runsc-stealth-linux-amd64.sha256 \
+            gvisor-bin \
+            gvisor-bin.sha256
+          (cd "${STAGE}" && sha256sum runsc-stealth-linux-amd64.tar.xz > runsc-stealth-linux-amd64.tar.xz.sha256)
+          cat > "${STAGE}/BUILD_INFO.json" <<EOF
+          {
+            "fclaude_commit": "${GITHUB_SHA}",
+            "gvisor_commit": "${GVISOR_SHA}",
+            "built_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+          cd "${STAGE}"
+          git init -b runsc-stealth-dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runsc-stealth-linux-amd64.tar.xz runsc-stealth-linux-amd64.tar.xz.sha256 BUILD_INFO.json
+          git commit -m "chore(dist): runsc-stealth for ${GITHUB_SHA:0:7} (gvisor ${GVISOR_SHA:0:7})"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/runsc-stealth-dist

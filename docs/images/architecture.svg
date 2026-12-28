@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="624" viewBox="0 0 1120 624" role="img" aria-labelledby="title desc">
+  <title id="title">Prism 标准版架构</title>
+  <desc id="desc">Mac 终端和浏览器通过 SSH 连接本机 Lima 虚拟机或远程 Linux 主机。Prism 服务控制 Docker 内的 tmux 会话。容器经 Unix 套接字和宿主代理出站。可选翻译服务独立联网。</desc>
+  <defs>
+    <marker id="tip" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path fill="#72dccc" d="M1 1 7 4 1 7Z"/></marker>
+    <marker id="alt" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path fill="#b4a7ff" d="M1 1 7 4 1 7Z"/></marker>
+    <style>
+      text {font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#f0f5fb}
+      .head {font-size:23px;font-weight:650}
+      .label {font-size:20px;font-weight:600}
+      .detail {font-size:17px;fill:#b2c4d7}
+      .route {font-size:16px;fill:#7ee5d4}
+      .node {fill:#182633;stroke:#394c61;stroke-width:1.5}
+      .line {stroke:#72dccc;fill:none;stroke-width:2.5;marker-end:url(#tip)}
+      .icon {stroke:#86bdfc;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    </style>
+  </defs>
+  <rect width="1120" height="624" rx="24" fill="#0e151f"/>
+  <path fill="#63dec9" d="M53 26 34 61l19-11Z"/><path fill="#80b6ff" d="M53 26v24l19 11Z"/><path fill="#9483fb" d="m34 61 19-11 19 11Z"/>
+  <text x="87" y="53" class="head">Prism 棱镜　/　标准版</text>
+  <text x="1085" y="52" class="detail" text-anchor="end">本机 Lima 虚拟机或远程 Linux 服务器</text>
+  <path d="M34 81H1086" stroke="#324256"/>
+  <rect x="368" y="107" width="408" height="486" rx="18" fill="#121f2c" stroke="#34485d"/>
+  <text x="392" y="143" class="label">Linux 宿主机</text>
+  <text x="34" y="143" class="label">Mac 客户端</text>
+  <text x="879" y="143" class="label">外部服务</text>
+  <g class="node">
+    <rect x="34" y="164" width="225" height="242" rx="14"/>
+    <rect x="392" y="164" width="360" height="88" rx="12"/>
+    <rect x="392" y="310" width="360" height="100" rx="12" fill="#122f33" stroke="#34736c"/>
+    <rect x="392" y="477" width="360" height="90" rx="12"/>
+    <rect x="879" y="164" width="207" height="88" rx="12" fill="#251f3d" stroke="#655990"/>
+    <rect x="879" y="477" width="207" height="90" rx="12"/>
+  </g>
+  <path class="icon" d="M58 193h30v24H58z M65 200l5 5-5 5m10 0h6 M58 305h30v24H58z M58 312h30"/>
+  <text class="label" x="102" y="212">棱镜终端</text>
+  <text class="detail" x="58" y="248">原生输入 · 翻译预览</text>
+  <path d="M58 277H235" stroke="#394c61"/>
+  <text class="label" x="102" y="324">Web 控制台</text>
+  <text class="detail" x="58" y="360">终端交互 · 双语阅读</text>
+  <g text-anchor="middle">
+    <text class="label" x="572" y="199">Prism 会话与翻译服务</text>
+    <text class="detail" x="572" y="229">Airlock · 127.0.0.1:18083</text>
+    <text class="label" x="572" y="351">tmux　/　Claude Code</text>
+    <text class="detail" x="572" y="383">Docker · 无外部网卡 · /workspace</text>
+    <text class="label" x="572" y="512">宿主代理</text>
+    <text class="detail" x="572" y="543">预检通过后允许 HTTPS 隧道</text>
+    <text class="label" x="982" y="199">翻译 API</text>
+    <text class="detail" x="982" y="229">可选 · 独立联网</text>
+    <text class="label" x="982" y="512">指定上游代理</text>
+    <text class="detail" x="982" y="543">转发至模型等服务</text>
+    <text class="route" x="325" y="219">SSH</text>
+    <text class="route" x="815" y="502">代理连接</text>
+    <text class="detail" x="815" y="189" style="fill:#c5baff">文本</text>
+  </g>
+  <path class="line" d="M264 235H387" marker-start="url(#tip)"/>
+  <path class="line" d="M572 258V304" marker-start="url(#tip)"/>
+  <text class="route" x="591" y="287">会话读写</text>
+  <path class="line" d="M572 410V472"/>
+  <text class="route" x="591" y="450">Unix 套接字</text>
+  <path class="line" d="M752 522H874"/>
+  <path d="M752 207H874" stroke="#b4a7ff" stroke-dasharray="6 5" stroke-width="2.5" marker-end="url(#alt)"/>
+  <text x="35" y="503" class="label">会话保存在沙箱里</text>
+  <text x="35" y="536" class="detail">关闭窗口后可重新连接。</text>
+  <text x="35" y="564" class="detail">同一沙箱的会话共享工作区。</text>
+</svg>

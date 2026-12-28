@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>棱镜控制台 · Prism Console</title>
+  <link rel="stylesheet" href="/console/xterm.css">
+  <link rel="stylesheet" href="/console/style.css">
+  <script defer src="/console/xterm.js"></script>
+  <script defer src="/console/fit.js"></script>
+  <script defer src="/console/prism.js"></script>
+  <script defer src="/console/app.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/" aria-label="返回棱镜双语镜像" title="返回棱镜双语镜像">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28">
+        <path fill="#63dec9" d="M14 1 1 25l13-8Z"/>
+        <path fill="#80b6ff" d="M14 1v16l13 8Z"/>
+        <path fill="#9483fb" d="m1 25 13-8 13 8Z"/>
+      </svg>
+      <span>Prism 棱镜</span>
+    </a>
+    <button id="reading" aria-pressed="false">双语阅读</button>
+    <select disabled id="sessions" aria-label="管理会话与查看状态" title="管理会话"><option>会话</option></select>
+    <span id="status" role="status">正在读取会话</span>
+    <div class="actions">
+      <button id="btn-theme" title="切换到浅色主题">☀ 浅色</button>
+      <button id="layout" title="切换单屏与双屏 (F3)">单屏</button>
+      <button id="font-down" aria-label="减小字号">A−</button><button id="font-up" aria-label="增大字号">A+</button>
+      <button id="full" title="切换全屏">全屏</button>
+      <button id="connect" class="primary" disabled>连接终端</button>
+    </div>
+  </header>
+  <main>
+    <section id="native">
+      <div class="caption"><strong>原生终端</strong><span id="size"></span>
+        <button id="more-lines" hidden>更早</button><button id="history">回看</button><button id="copy-original">复制原文</button>
+      </div>
+      <div id="screen"><div id="terminal"></div><pre id="snapshot"></pre></div>
+    </section>
+    <div id="split" role="separator" tabindex="0" aria-label="拖动调整栏宽，双击复位" aria-orientation="vertical"></div>
+    <section id="mirror">
+      <div class="caption"><strong>双语镜像</strong><span id="progress">工具保留原文</span>
+        <button id="reader">全文</button><button id="copy-translation">复制译文</button>
+      </div>
+      <pre id="translated"></pre>
+    </section>
+    <section id="book" hidden>
+      <div class="caption"><button id="older">更早记录</button>
+        <input type="search" id="find" aria-label="搜索已加载的双语记录" placeholder="搜索原文或译文 (⌘/Ctrl+F)">
+        <span id="find-count" aria-live="polite"></span>
+        <button id="latest">到最新</button></div>
+      <div id="pages" tabindex="0"></div>
+    </section>
+  </main>
+  <div id="tools">
+    <span id="mode">只读预览</span>
+    <div id="keys"><button data-key="escape">Esc</button><button data-key="tab">Tab</button>
+      <button data-key="up">↑</button><button data-key="down">↓</button>
+      <button data-key="enter">Enter</button><button data-key="interrupt">Ctrl+C</button>
+    </div>
+    <span id="note" role="status"></span>
+    <button id="help">快捷键 <kbd>F1</kbd></button>
+  </div>
+  <form id="composer">
+    <div id="draft" hidden>
+      <div class="caption"><strong id="draft-label">译文预览</strong><button type="button" id="cancel">取消</button></div>
+      <textarea id="review" aria-label="编辑译文" rows="3"></textarea>
+    </div>
+    <div id="stream-text" hidden aria-live="off"></div>
+    <div class="line">
+      <label for="prompt">❯</label>
+      <textarea id="prompt" rows="1" placeholder="翻译输入 · ⌘V 粘贴截图 · Enter 发送" aria-label="翻译输入"></textarea>
+      <button type="button" id="preview">预览</button>
+      <button type="submit" id="send" class="primary" disabled>翻译并发送</button>
+    </div>
+  </form>
+  <dialog id="overlay">
+    <div class="caption"><strong id="title"></strong><div class="dialog-actions"><button id="copy-detail" hidden>复制内容</button><button id="close">关闭　Esc</button></div></div>
+    <pre id="detail"></pre>
+  </dialog>
+</body>
+</html>

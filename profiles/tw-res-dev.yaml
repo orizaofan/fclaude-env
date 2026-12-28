@@ -1,0 +1,167 @@
+# Residential Taiwan Workstation Profile (paired with HK->TW residential egress)
+# Secrets (FCLAUDE_UPSTREAM_URI, ANTHROPIC_API_KEY) are kept in .secrets.env, never here.
+
+name: tw-res-dev
+
+region:
+  expected_country: TW
+  timezone: Asia/Taipei
+  locale: en_US.UTF-8
+  accept_language: "en-US,en;q=0.9"
+  # Fail closed if upstream egress country or timezone does not match TW / Asia/Taipei
+  strict_geo_check: true
+
+identity:
+  hostname: ws-tpe-01
+  username: dev
+  # Lenovo / non-Docker unicast MAC (avoids Docker default 02:42:ac OUI)
+  mac_address: "e8:6a:64:b3:4c:21"
+  machine_id: ""
+
+resources:
+  sandbox_cpus: "1.5"
+  sandbox_memory: "1800m"
+  sandbox_pids_limit: 256
+  gateway_cpus: "0.5"
+  gateway_memory: "384m"
+
+upstream:
+  # Provide real URI via env FCLAUDE_UPSTREAM_URI (e.g. sourced from .secrets.env)
+  uri: ""  # Required via FCLAUDE_UPSTREAM_URI or a private profile
+  # Optional transit relay hop (FCLAUDE_TRANSIT_URI) dialed before `uri` (`transit -> residential`)
+  transit_uri: ""
+  dns_server: "1.1.1.1"
+
+network_policy:
+  mode: "observe"
+  allow_domains:
+    - "api.anthropic.com"
+    - "claude.ai"
+    - "claude.com"
+    - "console.anthropic.com"
+    - "platform.claude.com"
+    - "registry.npmjs.org"
+    - "pypi.org"
+    - "files.pythonhosted.org"
+    - "github.com"
+    - "api.github.com"
+    - "raw.githubusercontent.com"
+    - "objects.githubusercontent.com"
+    - "ipinfo.io"
+    - "api.ipify.org"
+    - "cloudflare.com"
+    - "1.1.1.1"
+  # Only these exact HTTPS origins may receive credentials and request bodies.
+  sensitive_hosts:
+    - "api.anthropic.com"
+    - "claude.ai"
+    - "claude.com"
+    - "sso.claude.com"
+    - "console.anthropic.com"
+    - "platform.claude.com"
+  block_domains: []
+  passthrough_domains: []
+
+telemetry:
+  mode: "audit"
+  hosts:
+    - "datadoghq.com"
+    - "browser-intake-us5-datadoghq.com"
+    - "http-intake.logs.us5.datadoghq.com"
+    - "statsig.anthropic.com"
+    - "sentry.io"
+    - "o1158394.ingest.sentry.io"
+    - "api.segment.io"
+    - "us.i.posthog.com"
+  endpoints:
+    - "api.anthropic.com/api/event_logging"
+
+credentials:
+  # Empty for OAuth login mode (Claude Pro/Max). Only set a placeholder when using API key proxy mode.
+  anthropic_placeholder: ""
+  inject_hosts:
+    - "api.anthropic.com"
+
+# Go uTLS + HTTP/2 outbound fingerprint mimicry (replaces mitmproxy Python OpenSSL JA4/H2)
+utls:
+  enabled: true
+  # Supported: "chrome" (BoringSSL/Bun/Chrome modern JA4 + H2), "firefox", "ios", "randomized"
+  fingerprint: "chrome"
+
+# Invisible host-side gVisor seccheck behavioral circuit-breaker
+behavior_policy:
+  auto_trace: true
+  # Action on violation: "alert" (log only), "pause" (freeze sandbox), "kill" (terminate sandbox)
+  on_violation: "pause"
+  max_log_bytes: 10485760
+  max_exec_per_5s: 250
+  alert_private_connect: true
+  block_private_connect: false
+  blocked_binaries:
+    - "nmap"
+    - "masscan"
+    - "zmap"
+    - "tcpdump"
+    - "ncat"
+    - "socat"
+    - "chroot"
+    - "nsenter"
+    - "unshare"
+    - "mount"
+    - "umount"
+    - "insmod"
+    - "modprobe"
+
+mitmweb:
+  enabled: true
+  bind_host: "127.0.0.1"
+  bind_port: 18082
+  password: ""
+
+# Optional loopback-only frontend preview forwarder (Gateway -> Sandbox dev server)
+preview:
+  enabled: false
+  sandbox_port: 5173
+  bind_host: "127.0.0.1"
+  bind_port: 15173
+
+# Optional host-side Semantic Airlock (bidirectional translation mirror; 0 footprint inside sandbox)
+# Translates ONLY final model text outputs (skips bash/tool_use/tool_result/thinking) and user prompts.
+# Host-only OpenAI-compatible credentials belong in .secrets.env:
+#   FCLAUDE_TRANSLATE_BASE_URL, FCLAUDE_TRANSLATE_API_KEY, FCLAUDE_TRANSLATE_MODEL
+airlock:
+  enabled: false
+  bind_host: "127.0.0.1"
+  bind_port: 18083
+  sandbox_language: "en-US"
+  mirror_language: "zh-CN"
+  final_output_only: true
+  settle_seconds: 2.0
+  idle_flush_seconds: 8.0
+  dispatch_jitter_sec: 0.0
+  tmux_session: "claude"
+
+workspace:
+  host_path: ""
+  read_only: false
+
+# Layer B (requires CI-built `runsc-stealth` runtime; falls back cleanly to standard `runsc`)
+stealth:
+  enabled: true
+  kernel_release: "6.8.0-51-generic"
+  kernel_version: "#52-Ubuntu SMP PREEMPT_DYNAMIC Thu Dec  5 13:09:44 UTC 2024"
+  cpu_model_name: "13th Gen Intel(R) Core(TM) i7-1365U"
+  cpu_vendor_id: "GenuineIntel"
+  cpu_mhz: 2600.0
+  cpu_cache_size: "12288 KB"
+  virtual_cpus: 8
+  total_memory_mb: 16384
+  dmi_product_name: "ThinkPad X1 Carbon Gen 11"
+  dmi_sys_vendor: "LENOVO"
+  dmi_board_vendor: "LENOVO"
+  dmi_board_name: "21HMCTO1WW"
+  dmi_bios_vendor: "LENOVO"
+  uptime_offset_sec: 412890
+  cgroup_path: "0::/user.slice/user-1000.slice/session-2.scope"
+  hide_gvisor_proc: true
+  hide_gvisor_mounts: true

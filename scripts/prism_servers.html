@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>服务器管理 · Prism 棱镜</title>
+<style>
+:root {color-scheme:light;--bg:#f4f6fa;--sheet:#ffffff;--sheet-hover:#f8fafd;--ink:#192335;--muted:#59677c;--line:#dce1e9;--accent:#096956;--accent-soft:rgba(9,105,86,.1);--btn:#1268db;--btn-hover:#0e57ba;--danger:#d74a54;--danger-soft:rgba(215,74,84,.1);--shadow:0 8px 28px rgba(15,23,42,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1219;--sheet:#181f2b;--sheet-hover:#1d2635;--ink:#eef3fa;--muted:#a5b3c8;--line:#334055;--accent:#65e2ca;--accent-soft:rgba(101,226,202,.12);--btn:#2767c9;--btn-hover:#3478df;--danger:#f87171;--danger-soft:rgba(248,113,113,.13);--shadow:0 12px 36px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1219;--sheet:#181f2b;--sheet-hover:#1d2635;--ink:#eef3fa;--muted:#a5b3c8;--line:#334055;--accent:#65e2ca;--accent-soft:rgba(101,226,202,.12);--btn:#2767c9;--btn-hover:#3478df;--danger:#f87171;--danger-soft:rgba(248,113,113,.13);--shadow:0 12px 36px rgba(0,0,0,.35)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+main{margin:6vh auto;padding:0 22px;max-width:960px}
+header,nav,article,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin:24px 0 22px;justify-content:space-between}
+.brand{font-size:17px;font-weight:650;display:flex;align-items:center;gap:10px}
+.brand i{width:27px;height:24px;background:conic-gradient(from 0deg at 50% 66%,#80b6ff 0deg 120deg,#9483fb 120deg 240deg,#44c5ab 240deg);clip-path:polygon(50% 0,100% 100%,0 100%)}
+#theme-toggle{margin-left:auto;padding:6px 11px;font-size:13px;background:transparent;border-color:transparent;color:var(--muted)}
+#theme-toggle:hover{color:var(--ink);background:var(--sheet);border-color:var(--line)}
+h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-.5px}h2{font-size:19px}
+small,p,footer{color:var(--muted);font-size:13px}
+button,input,select{border-radius:9px;padding:9px 13px;border:1px solid var(--line);background:var(--sheet);font:inherit;color:inherit;transition:border-color .15s ease,background .15s ease,color .15s ease,transform .08s ease,box-shadow .15s ease}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+button{cursor:pointer;white-space:nowrap;font-size:14px}button:hover:not(:disabled){border-color:var(--accent);background:var(--sheet-hover)}button:active:not(:disabled){transform:translateY(1px) scale(.985)}button:disabled{opacity:.58;cursor:wait}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.primary{color:white;background:var(--btn);border-color:transparent;font-weight:600;box-shadow:0 2px 8px rgba(18,104,219,.24)}
+.primary:hover:not(:disabled){background:var(--btn-hover);border-color:transparent}
+#rows{background:var(--sheet);border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+article{padding:22px 20px;gap:12px;transition:background .15s ease}
+article:hover{background:var(--sheet-hover)}
+article+article{border-top:1px solid var(--line)}
+article nav{flex-basis:100%;padding-top:4px}article nav .connect{margin-left:auto}
+article nav .remove:hover:not(:disabled){color:var(--danger);border-color:var(--danger);background:var(--danger-soft)}
+.identity{flex:1;min-width:150px;overflow-wrap:anywhere}.identity strong{font-size:17px}.identity p{font-family:ui-monospace,monospace;font-size:12.5px;margin-top:2px}
+.probe{white-space:pre-line;line-height:1.7;flex:1;min-width:160px;color:var(--muted);font-size:13.5px}
+.probe.checking{animation:srv-pulse 1.3s ease-in-out infinite}
+b,.ok{color:var(--accent)}
+.identity b:not(:empty){display:inline-block;font-size:11.5px;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);vertical-align:middle}
+dialog{padding:24px;background:var(--sheet);color:inherit;border:1px solid var(--line);border-radius:18px;width:min(440px,92vw);box-shadow:0 24px 72px rgba(0,0,0,.38)}
+dialog[open]{animation:srv-pop .16s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(7,15,27,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+label,input,select{display:block;width:100%}label{margin:14px 0 6px}dialog nav{justify-content:end;margin-top:22px}
+.secret-row{display:flex;align-items:center;gap:6px;margin-top:6px}
+.secret-row input{flex:1;min-width:0}
+.toggle-secret{padding:8px 10px;font-size:12.5px;color:var(--muted);flex:none}
+.danger{color:var(--danger)}
+#msg{margin-top:16px}
+#msg:not(:empty){padding:10px 14px;border-radius:10px;background:var(--sheet);border:1px solid var(--line);border-left:3px solid var(--accent);color:var(--ink);animation:srv-slide .15s ease-out}
+footer{margin-top:18px}.empty{padding:42px 24px;text-align:center}
+.job{flex-basis:100%;overflow-wrap:anywhere;padding:8px 12px;border-radius:9px;background:var(--bg);border-left:3px solid var(--line)}.job:empty{display:none}
+.job.active{border-left-color:var(--btn);animation:srv-pulse 1.6s ease-in-out infinite}
+.job.ok{border-left-color:var(--accent)}
+.job.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+#detail{margin:14px 0;overflow-wrap:anywhere;white-space:pre-line;max-height:44vh;overflow:auto}
+.deploy{color:var(--accent)}
+#copy-detail{margin-right:auto;font-size:13px}
+#copy-detail.copied{color:var(--accent);border-color:var(--accent)}
+@keyframes srv-pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes srv-slide{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes srv-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){dialog[open],#msg,.probe.checking,.job.active{animation:none!important}*{transition:none!important}}
+@media(max-width:640px){main{padding:0 14px;margin:26px auto}header{margin:18px 0}article{padding:16px}.probe{min-width:100%}nav{gap:7px}button{padding:8px 10px}}
+#limits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ops-note{margin-top:10px}#ops-field:not([hidden])~#detail{padding:12px 14px;background:var(--bg);border-radius:10px;line-height:1.85;font-variant-numeric:tabular-nums}
+dialog:has(#ops-field:not([hidden])){width:min(515px,94vw)}
+article nav button{padding:7px 11px;font-size:13.5px}.ops{color:var(--accent);font-weight:600}
+</style><script src="/app.js" defer></script></head>
+<body><main>
+<div class="brand"><i></i> Prism 棱镜 <small> / 本机</small><button type="button" id="theme-toggle" title="切换浅色/深色主题">☾ 深色</button></div>
+<header><div><h1>服务器管理</h1><p>选择服务器，在新标签页打开控制台。</p></div>
+<nav><button id="refresh" title="刷新服务器列表 (R)">刷新</button><button id="import">从 SSH 导入</button><button class="primary" id="add">＋ 添加服务器</button></nav></header>
+<section id="rows" aria-label="服务器列表"></section>
+<p id="msg" role="status"></p>
+<footer>单台或设有默认服务器时自动连接。按住 Shift 点击 Dock 图标可重新选择。<br>检测耗时包含 SSH 连接和服务检查。此管理页空闲 15 分钟后失效。</footer>
+<template id="item"><article>
+<div class="identity"><strong></strong><b></b><p></p></div><div class="probe">正在检测…</div>
+<nav><button class="ops" hidden>运行管理</button><button class="fleet" hidden>版本与审计</button><button class="health" hidden>健康检查</button><button class="network" hidden>网络保护</button><button class="deploy" hidden>一键部署</button><button class="star"></button><button class="edit">编辑</button><button class="remove">移除</button><button class="primary connect">连接</button></nav>
+<p class="job" role="status"></p>
+</article></template>
+<dialog><form><h2></h2>
+<div id="fields"><label for="alias">SSH 别名</label><input id="alias" maxlength="96" autocomplete="off" placeholder="例如 prism-02">
+<select id="available" aria-label="可导入的 SSH 别名"></select>
+<label for="name">显示名称</label><input id="name" maxlength="24" autocomplete="off" placeholder="留空使用 SSH 别名">
+</div>
+<div id="ops-field" hidden>
+<label for="operation">操作</label>
+<select id="operation">
+<option value="overview">实时状态 · 线路与资源</option>
+<optgroup label="网络">
+<option value="validate">校验当前双跳</option>
+<option value="chain">编辑双跳</option>
+<option value="enable">开启持续监控</option>
+<option value="disable">暂停持续监控</option>
+</optgroup>
+<optgroup label="统一镜像和资源">
+<option value="build">构建并试跑</option>
+<option value="trial">隔离试跑自定义配额</option>
+<option value="plan">保存并试跑配额</option>
+<option value="apply">应用配额</option>
+</optgroup>
+<optgroup label="部署快照">
+<option value="backup">创建备份</option>
+<option value="verify">隔离校验最近快照</option>
+<option value="restore">恢复最近快照</option>
+</optgroup>
+</select>
+<div id="chain-fields" hidden>
+<label for="entry">香港中转 · VLESS</label><div class="secret-row"><input id="entry" type="password" maxlength="4096" autocomplete="new-password" placeholder="留空保留当前节点"><button type="button" class="toggle-secret" data-for="entry">显示</button></div>
+<label for="exit">台湾落地 · SS-2022</label><div class="secret-row"><input id="exit" type="password" maxlength="4096" autocomplete="new-password" placeholder="留空保留当前节点"><button type="button" class="toggle-secret" data-for="exit">显示</button></div>
+</div>
+<div id="limits" hidden>
+<label>CPU 核<input id="cpus" type="number" min=".25" step=".25" max="32" value="1"></label>
+<label>内存 MiB<input id="memory" type="number" min="512" max="131072" value="2048"></label>
+<label>进程上限<input id="pids" type="number" min="64" max="32768" value="512"></label>
+</div>
+<p id="ops-note"></p>
+</div>
+<div id="fleet-field" hidden><label for="fleet-action">运维操作</label>
+<select id="fleet-action"><option value="inspect">版本与审计</option><option value="update">升级组件</option><option value="rollback">回滚组件</option><option value="secure">收紧凭据权限</option><option value="runtime">校验或升级标准 gVisor</option></select>
+<p id="fleet-help"></p></div>
+<div id="check-field" hidden><label for="check-mode">检查方式</label>
+<select id="check-mode"><option value="live">在线检查</option><option value="runc">断网演练 · runc</option><option value="prism-runsc">断网演练 · gVisor</option></select></div>
+<div id="runtime-field" hidden><label for="runtime">新容器运行时</label>
+<select id="runtime"><option value="runc">runc · Docker 容器</option><option value="prism-runsc">标准 gVisor · 独立内核</option></select>
+<small>gVisor 会校验官方安装包并重载 Docker 配置，保留默认运行时。安装失败时停止部署。</small></div>
+<div id="network" hidden>
+<label for="action">代理操作</label>
+<select id="action"><option value="set">设置或更换代理</option><option value="check">重新预检</option><option value="clear">清除代理并断网</option></select>
+<div id="url-field"><label for="proxy">代理 URL</label><div class="secret-row"><input id="proxy" autocomplete="new-password" type="password" maxlength="4096" placeholder="粘贴 VLESS 或 SS-2022 分享链接"><button type="button" class="toggle-secret" data-for="proxy">显示</button></div></div>
+</div><p id="detail"></p><p role="alert" class="danger"></p>
+<nav><button type="button" id="copy-detail" hidden>复制结果</button><button type="button" id="cancel">取消</button><button class="primary" id="save">保存</button></nav>
+</form></dialog></main></body></html>

@@ -1,0 +1,182 @@
+# Example Environment Profile: US East Developer Workstation
+# All environment, locale, timezone, hardware metadata, and network policies
+# are derived from this single source of truth to guarantee consistency.
+
+name: us-east-dev
+
+region:
+  expected_country: US
+  timezone: America/New_York
+  locale: en_US.UTF-8
+  accept_language: "en-US,en;q=0.9"
+  # Set true once your residential VLESS upstream is configured
+  strict_geo_check: false
+
+identity:
+  hostname: dev-ws-01
+  username: dev
+  # Non-Docker unicast MAC (avoids Docker default 02:42:ac OUI)
+  mac_address: "f4:ee:08:7a:21:9c"
+  # Deterministic 32-hex machine-id (leave empty to use a local ID)
+  machine_id: ""
+
+resources:
+  # Conservative defaults for a small host
+  sandbox_cpus: "1.5"
+  sandbox_memory: "1800m"
+  sandbox_pids_limit: 256
+  gateway_cpus: "0.5"
+  gateway_memory: "384m"
+
+upstream:
+  # Supported formats:
+  #   - "vless://uuid@host:port?encryption=none&security=reality&sni=...&fp=chrome&pbk=...&sid=...&type=tcp&flow=xtls-rprx-vision#name"
+  #   - "ss://..."
+  #   - "socks5://user:pass@host:port"
+  #   - "http://user:pass@host:port"
+  # Tip: You can also keep the secret URI out of YAML by setting env FCLAUDE_UPSTREAM_URI
+  uri: ""  # Required via FCLAUDE_UPSTREAM_URI or a private profile
+  # Optional transit relay hop (FCLAUDE_TRANSIT_URI) dialed before `uri` (`transit -> residential`)
+  transit_uri: ""
+  # DNS server queried THROUGH the upstream tunnel (DoH)
+  dns_server: "1.1.1.1"
+
+network_policy:
+  # "observe" = allow & log all domains (except blocked); "strict" = allowlist only
+  mode: "observe"
+  # Domains allowed in strict mode (suffix match supported, e.g. ".anthropic.com")
+  allow_domains:
+    - "api.anthropic.com"
+    - "claude.ai"
+    - "claude.com"
+    - "console.anthropic.com"
+    - "platform.claude.com"
+    - "registry.npmjs.org"
+    - "pypi.org"
+    - "files.pythonhosted.org"
+    - "github.com"
+    - "api.github.com"
+    - "raw.githubusercontent.com"
+    - "objects.githubusercontent.com"
+    - "ipinfo.io"
+    - "api.ipify.org"
+    - "cloudflare.com"
+    - "1.1.1.1"
+  # Only these exact HTTPS origins may receive credentials and request bodies.
+  sensitive_hosts:
+    - "api.anthropic.com"
+    - "claude.ai"
+    - "claude.com"
+    - "sso.claude.com"
+    - "console.anthropic.com"
+    - "platform.claude.com"
+  # Always blocked domains
+  block_domains: []
+  # Domains to bypass L7 MITM (L4 SNI passthrough through upstream) if cert-pinned
+  passthrough_domains: []
+
+telemetry:
+  # "audit" = log full payload & forward normally
+  # "scrub" = normalize region/env fields in JSON payload before forwarding
+  # "blackhole" = log payload & return synthetic 200 OK without sending upstream
+  mode: "audit"
+  hosts:
+    - "datadoghq.com"
+    - "browser-intake-us5-datadoghq.com"
+    - "http-intake.logs.us5.datadoghq.com"
+    - "statsig.anthropic.com"
+    - "sentry.io"
+    - "o1158394.ingest.sentry.io"
+    - "api.segment.io"
+    - "us.i.posthog.com"
+  endpoints:
+    - "api.anthropic.com/api/event_logging"
+
+credentials:
+  # Placeholder visible inside sandbox; real key stays in gateway env ANTHROPIC_API_KEY
+  anthropic_placeholder: "sk-ant-sandbox-placeholder-do-not-leak"
+  inject_hosts:
+    - "api.anthropic.com"
+
+# Go uTLS + HTTP/2 outbound fingerprint mimicry (replaces mitmproxy Python OpenSSL JA4/H2)
+utls:
+  enabled: true
+  fingerprint: "chrome"
+
+# Invisible host-side gVisor seccheck behavioral circuit-breaker
+behavior_policy:
+  auto_trace: true
+  on_violation: "pause"
+  max_log_bytes: 10485760
+  max_exec_per_5s: 250
+  alert_private_connect: true
+  block_private_connect: false
+  blocked_binaries:
+    - "nmap"
+    - "masscan"
+    - "zmap"
+    - "tcpdump"
+    - "ncat"
+    - "socat"
+    - "chroot"
+    - "nsenter"
+    - "unshare"
+    - "mount"
+    - "umount"
+    - "insmod"
+    - "modprobe"
+
+mitmweb:
+  enabled: true
+  bind_host: "127.0.0.1"
+  bind_port: 18082
+  # Optional web password; leave empty to disable auth (bound to loopback only)
+  password: ""
+
+# Optional loopback-only frontend preview forwarder (Gateway -> Sandbox dev server)
+preview:
+  enabled: false
+  sandbox_port: 5173
+  bind_host: "127.0.0.1"
+  bind_port: 15173
+
+# Optional host-side Semantic Airlock (bidirectional translation mirror; 0 footprint inside sandbox)
+# Host-only OpenAI-compatible credentials belong in .secrets.env:
+#   FCLAUDE_TRANSLATE_BASE_URL, FCLAUDE_TRANSLATE_API_KEY, FCLAUDE_TRANSLATE_MODEL
+airlock:
+  enabled: false
+  bind_host: "127.0.0.1"
+  bind_port: 18083
+  sandbox_language: "en-US"
+  mirror_language: "zh-CN"
+  final_output_only: true
+  settle_seconds: 2.0
+  idle_flush_seconds: 8.0
+  dispatch_jitter_sec: 0.0
+  tmux_session: "claude"
+
+workspace:
+  # Optional path on the selected host to mount at /workspace/project
+  host_path: ""
+  read_only: false
+
+# Layer B (requires CI-built `runsc-stealth` runtime; falls back cleanly to standard `runsc`)
+stealth:
+  enabled: true
+  kernel_release: "6.8.0-51-generic"
+  kernel_version: "#52-Ubuntu SMP PREEMPT_DYNAMIC Thu Dec  5 13:09:44 UTC 2024"
+  cpu_model_name: "13th Gen Intel(R) Core(TM) i7-1365U"
+  cpu_vendor_id: "GenuineIntel"
+  cpu_mhz: 2600.0
+  cpu_cache_size: "12288 KB"
+  virtual_cpus: 8
+  total_memory_mb: 16384
+  dmi_product_name: "XPS 13 9320"
+  dmi_sys_vendor: "Dell Inc."
+  dmi_board_vendor: "Dell Inc."
+  dmi_board_name: "0CW9KM"
+  dmi_bios_vendor: "Dell Inc."
+  uptime_offset_sec: 358420
+  cgroup_path: "0::/user.slice/user-1000.slice/session-2.scope"
+  hide_gvisor_proc: true
+  hide_gvisor_mounts: true

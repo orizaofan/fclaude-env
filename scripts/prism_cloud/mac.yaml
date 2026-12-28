@@ -1,0 +1,20 @@
+# Isolated Lima instance. IMAGE_PATH is replaced with a verified local image.
+vmType: vz
+cpus: 2
+memory: 4GiB
+disk: 32GiB
+images:
+- location: IMAGE_PATH
+user:
+  name: prism
+  comment: Prism
+  uid: 1000
+  home: /home/prism
+plain: true
+mounts: []
+propagateProxyEnv: false
+networkOpts:
+  hostLoopback: false
+ssh:
+  loadDotSSHPubKeys: false
+  forwardAgent: false

@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>棱镜双语镜像 · Prism Mirror</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f14;
+      --surface: #121821;
+      --surface-2: #192230;
+      --surface-3: #222e40;
+      --border: #263244;
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --text: #e6edf3;
+      --text-soft: #b6c2d1;
+      --muted: #7d8da3;
+      --accent: #4c9aff;
+      --accent-hover: #6cb0ff;
+      --accent-soft: rgba(76, 154, 255, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.13);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --code-bg: #090d12;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f4f8;
+      --surface-3: #e5eaf1;
+      --border: #d8e0ea;
+      --border-soft: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-soft: #334155;
+      --muted: #53647a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --green: #067556;
+      --green-soft: rgba(5, 150, 105, 0.11);
+      --amber: #99500c;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.11);
+      --code-bg: #f3f5f8;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    summary { cursor: pointer; font-size: 12px; color: var(--text-soft); }
+    summary:hover { color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    body {
+      height: 100dvh; background: var(--bg); color: var(--text); font-family: var(--sans);
+      display: flex; flex-direction: column; overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 18px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; z-index: 20; position: relative;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .logo {
+      display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; letter-spacing: -.01em;
+    }
+    .logo-dot {
+      display: inline-block; margin: 0 5px 1px 2px;
+      width: 9px; height: 9px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+    .logo-dot.paused { background: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+
+    .nav-tabs {
+      display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 3px; gap: 2px;
+    }
+    .nav-tab {
+      border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500;
+      padding: 5px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all .15s ease;
+    }
+    a.nav-tab { color: var(--accent); text-decoration: none; }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .badge-dot.show { display: inline-block; animation: pulse 1.4s infinite; }
+
+    .status-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); display: inline-flex; align-items: center; gap: 5px;
+      white-space: nowrap;
+    }
+    .pill.ok { color: var(--green); background: var(--green-soft); border-color: transparent; }
+    .pill.warn { color: var(--amber); background: var(--amber-soft); border-color: transparent; }
+    .pill.err { color: var(--red); background: var(--red-soft); border-color: transparent; }
+    .pill.info { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+
+    select, button, input[type="search"] {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 10px; font-size: 12.5px; font-family: inherit;
+      transition: border-color .15s, background .15s, transform .08s;
+    }
+    button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    button[hidden] { display: none; }
+    button:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-3); }
+    button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+    button.copied { color: var(--green) !important; border-color: var(--green) !important; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.danger { background: var(--red-soft); border-color: var(--red); color: var(--red); font-weight: 600; }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 4px 8px; }
+    button.ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); border-color: transparent; }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    /* Sub-toolbar */
+    .subbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      flex: none; position: relative; z-index: 5; padding: 7px 18px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+    }
+    .subbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .subbar input[type="search"] { width: 200px; padding: 4px 10px; font-size: 12px; }
+    .subbar input[type="search"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    #search-count { font: 11.5px var(--mono); color: var(--accent); white-space: nowrap; }
+    #search-count:empty { display: none; }
+
+    .popover {
+      position: absolute; top: 100%; right: 12px; display: grid; gap: 12px;
+      width: min(310px, 94vw); padding: 16px; border: 1px solid var(--border);
+      border-radius: 11px; background: var(--surface); box-shadow: var(--shadow);
+      max-height: 60dvh; overflow: auto; color: var(--text-soft); font-size: 13px;
+      animation: fadeSlide .14s cubic-bezier(.2,.8,.2,1);
+    }
+    .popover label { display: flex; justify-content: space-between; align-items: center; }
+    .popover .pill { justify-self: start; white-space: normal; overflow-wrap: anywhere; }
+    #pill-sse { background: transparent; border: 0; padding: 0; }
+    #view-mirror { --gutter: max(20px, (100% - 1320px) / 2); }
+    #view-mirror > :is(.subbar,footer) { padding-inline: var(--gutter); }
+    .subbar .popover { right: var(--gutter); }
+    #languages { font: 12px var(--mono); color: var(--text-soft); }
+    #btn-layout[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); }
+    .banner > div { flex-wrap: wrap; }
+
+    /* Alert / Attention Banner */
+    .banner {
+      display: none; padding: 9px 18px; font-size: 12.5px; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border);
+    }
+    .banner.show { display: flex; }
+    .banner.attention { background: var(--amber-soft); color: var(--text); }
+    .banner.paused { background: var(--red-soft); color: var(--text); }
+
+    /* Views container */
+    .view { flex: 1; display: none; flex-direction: column; min-height: 0; overflow: hidden; }
+    .view.active { display: flex; }
+
+    /* Mirror Feed */
+    #feed {
+      flex: 1; min-height: 0; overflow: auto; padding: 0 var(--gutter) 16px;
+      overscroll-behavior: contain; scrollbar-width: thin;
+    }
+    #feed::-webkit-scrollbar, .modal-body::-webkit-scrollbar, .tui-screen::-webkit-scrollbar, .log-list::-webkit-scrollbar { width: 7px; height: 7px; }
+    #feed::-webkit-scrollbar-thumb, .modal-body::-webkit-scrollbar-thumb, .tui-screen::-webkit-scrollbar-thumb, .log-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    #feed::-webkit-scrollbar-track, .modal-body::-webkit-scrollbar-track, .tui-screen::-webkit-scrollbar-track, .log-list::-webkit-scrollbar-track { background: transparent; }
+    #no-results { text-align: center; color: var(--muted); margin-top: 4em; font-size: 14px; }
+    .setup-card {
+      max-width: 780px; margin: 20px auto; width: 100%;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px 24px; box-shadow: var(--shadow);
+    }
+    .setup-card h2 { margin: 0 0 8px; font-size: 17px; }
+    .setup-card p { margin: 0 0 12px; color: var(--text-soft); font-size: 13.5px; line-height: 1.65; }
+    .secret-snippet {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-family: var(--mono); font-size: 12px; color: var(--text-soft);
+      position: relative; margin-top: 10px; white-space: pre-wrap;
+    }
+
+    /* Keep messages in normal flow. Only the transcript scrolls. */
+    .card { padding: 20px 0 24px; border-bottom: 1px solid var(--border-soft); }
+    .card.hidden { display: none; }
+    .card:last-child { border-bottom: 0; }
+    .card-head, .card-actions, .card-extra {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      color: var(--muted); font-size: 12px;
+    }
+    .card-head { margin-bottom: 12px; }
+    .author { font-size: 14px; color: var(--green); display: inline-flex; align-items: center; gap: 7px; }
+    .author::before { content: '✳'; font: 17px var(--mono); }
+    .inbound .author { color: var(--accent); }
+    .inbound .author::before { content: '❯'; }
+    .card-head time { font: 11px var(--mono); }
+    .card-actions { margin-left: auto; gap: 4px; }
+    .card-head button { border: 0; background: transparent; padding: 5px 7px; font-size: 12px; color: var(--text-soft); }
+    .card-extra { padding: 6px 10px; gap: 6px 12px; background: var(--surface); border-radius: 7px; }
+    .card-extra[hidden], .shortcuts-row[hidden] { display: none; }
+    .card-extra { flex-basis: 100%; }
+    .btn-more[aria-expanded=true], #shortcuts[aria-expanded=true] { color: var(--accent); }
+    .panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body[data-layout=stack] .panes,body[data-layout=original] .panes {display:block}
+    body[data-layout=original] .pane-trans {display:none}
+    body[data-layout=stack] .pane-trans {border:0!important;padding:10px 0 0!important}
+    body[data-layout=split] .panes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    body.mirror-only .panes { display: block; }
+    body.mirror-only .card { max-width: 860px; margin: auto; }
+    body.mirror-only .pane-orig, body:not(.mirror-only) .fallback { display: none; }
+    .pane { min-width: 0; overflow-wrap: anywhere; line-height: 1.75; font-size: 15px; }
+    .pane-orig { color: var(--text-soft); padding-right: 26px; }
+    body:not(.mirror-only) .pane-trans { padding-left: 26px; border-left: 1px solid var(--border); }
+    .pane-label { font: 11.5px var(--mono); color: var(--muted); margin-bottom: 6px; }
+    .md > :first-child { margin-top: 0; }
+    .md > p:empty { display: none; }
+    .md { overflow-wrap: anywhere; overflow-x: auto; text-align: left; }
+    .md > p:empty + :is(h1,h2,h3) { margin-top: 0; }
+    .inbound .panes { background: var(--surface); padding: 13px 16px; border-radius: 8px; }
+
+    /* Rich Markdown & KaTeX */
+    .md h1, .md h2, .md h3, .md h4 { margin: 14px 0 8px; line-height: 1.35; font-weight: 650; }
+    .md h1 { font-size: 19px; } .md h2 { font-size: 16.5px; } .md h3 { font-size: 14.5px; }
+    .md p { margin: 0 0 10px; }
+    .md p:last-child { margin-bottom: 0; }
+    .md ul, .md ol { margin: 0 0 10px 22px; padding: 0; }
+    .md li { margin: 3px 0; }
+    .md blockquote {
+      margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--accent);
+      background: var(--surface-2); border-radius: 0 6px 6px 0; color: var(--text-soft);
+    }
+    .md hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .md a { color: var(--accent); text-decoration: none; }
+    .md a:hover { text-decoration: underline; }
+    .md code {
+      font-family: var(--mono); font-size: 12.8px; background: var(--surface-3);
+      padding: 1.5px 5.5px; border-radius: 4px;
+    }
+    .code-wrap {
+      margin: 10px 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--code-bg);
+    }
+    .code-head {
+      display: flex; align-items: center; justify-content: space-between; padding: 5px 10px;
+      background: var(--surface-2); border-bottom: 1px solid var(--border);
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+    }
+    .code-head button { padding: 2px 7px; font-size: 11px; }
+    .code-wrap pre {
+      margin: 0; padding: 11px 13px; overflow-x: auto; font-family: var(--mono);
+      font-size: 12.8px; line-height: 1.55; color: var(--text);
+    }
+    .code-wrap pre code { background: transparent; padding: 0; font-size: inherit; }
+    .md table {
+      border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px;
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .md th, .md td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+    .md th { background: var(--surface-2); font-weight: 600; }
+    .math-block { overflow-x: auto; padding: 10px 4px; text-align: center; }
+    .err-banner {
+      margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--red-soft);
+      color: var(--red); font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Composer */
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 12px 18px; max-height: 52dvh; overflow: auto; flex: none; display: flex; flex-direction: column; gap: 8px;
+    }
+    #input-text { min-width: 0; }
+    .compose-options { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    #shortcuts { margin-right: auto; padding: 4px 0; }
+    .compose-options { font-size: 12px; color: var(--muted); }
+    .shortcuts-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-soft); cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .preview-box {
+      display: none; background: var(--code-bg); border: 1px dashed var(--accent);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .preview-box.active { display: block; animation: fadeSlide .15s ease-out; }
+    .preview-box textarea {
+      width: 100%; min-height: 54px; font-family: var(--mono); font-size: 13px; margin-top: 6px;
+    }
+    .composer-row { display: flex; gap: 10px; align-items: stretch; }
+    textarea {
+      flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; font-family: var(--sans); font-size: 14px;
+      line-height: 1.55; resize: none; min-height: 56px; max-height: 200px; overflow-y: auto;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .composer-btns { display: flex; flex-direction: column; gap: 6px; min-width: 118px; }
+    .composer-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 12px; color: var(--muted);
+    }
+    .raw-keys, .chips { color: var(--muted); font-size: 12px; }
+    .raw-keys { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .raw-keys button {
+      padding: 3px 8px; font-family: var(--mono); font-size: 11.5px;
+      box-shadow: inset 0 -1px 0 rgba(0,0,0,.22);
+    }
+    .raw-keys button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+
+    /* Live TUI View */
+    .tui-wrap { flex: 1; display: flex; flex-direction: column; padding: 16px 18px; gap: 12px; min-height: 0; }
+    .tui-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tui-screen {
+      flex: 1; background: var(--code-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; font-family: var(--mono); font-size: 13px;
+      line-height: 1.48; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0;
+    }
+
+    /* Ops & Guard View */
+    .ops-wrap { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .ops-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .ops-card h3 { margin: 0 0 10px; font-size: 13.5px; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+    .kv { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; border-bottom: 1px solid var(--border-soft); }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); }
+    .kv code { font-family: var(--mono); font-size: 12px; }
+    .log-list {
+      font-family: var(--mono); font-size: 12px; max-height: 280px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .log-row {
+      padding: 6px 9px; border-radius: 6px; background: var(--surface-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .log-row.violation { background: var(--red-soft); color: var(--red); }
+
+    /* Toast & Floating Jump Pill */
+    #toast-root {
+      position: fixed; right: 18px; bottom: 86px; z-index: 99;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .jump-pill {
+      align-self: center; flex: none; margin: 3px auto;
+      z-index: 50; display: none; background: var(--accent); color: #fff; border: 1px solid transparent;
+      border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 600;
+      box-shadow: var(--shadow); cursor: pointer; animation: fadeSlide .18s ease-out;
+    }
+    .jump-pill.subtle {
+      background: var(--surface-2); color: var(--text-soft); border-color: var(--border); font-weight: 500;
+    }
+    .jump-pill.subtle:hover { color: var(--text); border-color: var(--accent); }
+    .jump-pill.show { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Focus Reader Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); z-index: 80;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: min(980px, 100%); max-height: 90vh; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 72px rgba(0,0,0,.45);
+      display: flex; flex-direction: column; overflow: hidden; animation: fadeSlide .16s cubic-bezier(.2,.8,.2,1);
+    }
+    .modal-head {
+      padding: 12px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .modal-nav { display: inline-flex; align-items: center; gap: 4px; }
+    #modal-pos { font: 11.5px var(--mono); color: var(--muted); padding: 0 4px; }
+    .modal-body {
+      flex: 1; overflow-y: auto; padding: 22px 28px; font-size: var(--reader-size, 15.5px); line-height: 1.82;
+    }
+    .kv code.ok { color: var(--green); }
+    .kv code.err { color: var(--red); }
+    @media (prefers-reduced-motion: reduce) {
+      .popover, .modal-panel, .toast, .jump-pill, .preview-box.active, .badge-dot.show { animation: none !important; }
+      * { transition: none !important; }
+    }
+    .toast {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      box-shadow: var(--shadow); padding: 9px 14px; border-radius: 9px; font-size: 12.5px;
+      animation: fadeSlide .18s ease-out; pointer-events: auto;
+    }
+    .toast.ok { border-left: 3px solid var(--green); }
+    .toast.err { border-left: 3px solid var(--red); }
+    .toast.info { border-left: 3px solid var(--accent); }
+
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @media (max-width: 850px) {
+      header { padding: 9px 12px; gap: 8px; }
+      .brand-group { display: contents; }
+      .nav-tabs { order: 3; width: 100%; justify-content: space-evenly; }
+      .nav-tabs > * { padding: 6px 4px; font-size: 12px; white-space: nowrap; }
+      #view-mirror { --gutter: 14px; }
+      .subbar { gap: 6px; }
+      .subbar input[type="search"] { width: 125px; }
+      .panes { display: block; }
+      .pane-orig { padding: 0 0 10px; }
+      body:not(.mirror-only) .pane-trans { padding: 10px 0 0; border: 0; border-top: 1px solid var(--border-soft); }
+      .card { padding: 14px 0 18px; }
+      .card-head { gap: 5px; margin-bottom: 8px; }
+      .card-head button { padding: 6px 4px; }
+      .composer-btns { min-width: 90px; }
+      .compose-options { gap: 6px; }
+      .compose-options select { max-width: 35vw; }
+      #input-text { font-size: 16px; }
+      #char-count { display: none; }
+      .banner { max-height: 25dvh; overflow: auto; flex: none; }
+    }
+    @media (max-width: 590px) {
+      #languages { display: none; }
+      #btn-theme { font-size: 11px; padding: 3px; }
+      .subbar .subbar-group { gap: 6px; }
+      .subbar input[type="search"] { width: 28vw; }
+      #sel-filter { width: 26vw; }
+      select, button { padding-inline: 5px; }
+      #input-mode-badge { font-size: 11px; padding: 3px 5px; }
+      .card-head time { font-size: 10px; }
+      .status-bar { gap: 6px; }
+      #pill-queue { order: 3; }
+    }
+  </style>
+<style>
+#sessions { flex:0 1 auto; min-width:74px; max-width:min(210px,30vw); padding:5px 7px;
+ border:1px solid #52617570; border-radius:6px; color:inherit; background:transparent; font:13px system-ui }
+#stream-text { white-space:pre-wrap; overflow-wrap:anywhere; overflow-y:auto; max-height:23vh;
+ padding:9px 14px; color:var(--accent); font:14px/1.6 ui-monospace,monospace; border-left:2px solid currentColor }
+.prism-files {display:flex;gap:6px;overflow:auto}
+.prism-files button {display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:12px}
+.prism-files img {height:32px;width:48px;object-fit:contain}
+.prism-picker {width:min(440px,94vw);padding:16px;border-radius:14px;border:1px solid var(--muted);background:var(--bg);color:inherit;box-shadow:0 16px 60px #0004}
+.prism-picker::backdrop {background:#060d1870}
+.prism-picker div {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prism-picker input {width:100%;padding:10px;margin:12px 0;color:inherit;background:var(--bg);border-radius:6px;border:1px solid var(--muted)}
+.prism-picker section {overflow:auto;max-height:52dvh;margin-bottom:12px;display:block}
+.prism-picker section div {padding:4px;border-radius:7px}
+.prism-picker .active {background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.prism-picker section button {border:0;font-size:14px;text-align:left}
+.prism-picker section button:first-child {flex:1;white-space:normal;overflow-wrap:anywhere}
+.prism-picker section button:last-child {font-size:20px;color:var(--accent)}
+.prism-picker small {display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.prism-switch {padding:4px 7px;font-size:14px}
+</style></head>
+<body>
+  <header>
+    <div class="brand-group">
+      <div class="logo">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28">
+          <path fill="#63dec9" d="M14 1 1 25l13-8Z"/>
+          <path fill="#80b6ff" d="M14 1v16l13 8Z"/>
+          <path fill="#9483fb" d="m1 25 13-8 13 8Z"/>
+        </svg>
+        <span>Prism 棱镜</span>
+      </div>
+    <select disabled id="sessions" aria-label="管理会话与查看状态" title="管理会话"><option>会话</option></select>
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="mirror" title="Prism Mirror · 棱镜双语镜像">双语镜像</button>
+        <a href="/console" class="nav-tab" title="Prism Console · 棱镜控制台">云控制台</a>
+        <button class="nav-tab" data-tab="tui">终端预览 <span id="tui-dot" class="badge-dot"></span></button>
+        <button class="nav-tab" data-tab="ops" title="Prism Sandbox · 棱镜沙箱">沙箱状态 <span id="ops-dot" class="badge-dot"></span></button>
+      </nav>
+    </div>
+
+    <div class="status-bar">
+      <span id="pill-queue" class="pill warn" style="display:none">翻译中…</span>
+      <details class="menu">
+        <summary><span id="logo-dot" class="logo-dot"></span>状态 · <span id="pill-sse" class="pill">连接中</span></summary>
+        <div class="popover">
+          <span id="pill-profile" class="pill">配置</span>
+          <span id="pill-tmux" class="pill">tmux</span>
+          <span id="pill-translator" class="pill">翻译</span>
+          <span id="pill-skipped" class="pill">工具</span>
+        </div>
+      </details>
+      <button id="btn-theme" class="ghost" title="切换到浅色主题">☀ 浅色</button>
+    </div>
+  </header>
+
+  <!-- Paused / Permission Attention Global Banners -->
+  <div id="banner-paused" class="banner paused">
+    <div><strong>⚠ 沙箱已被 seccheck 行为熔断器暂停（docker pause）</strong> — 核对「沙箱状态」中的拦截原因后可一键解冻恢复。</div>
+    <div style="display:flex; gap:8px;">
+      <button id="btn-banner-ops">查看拦截日志</button>
+      <button id="btn-banner-resume" class="danger">一键解冻沙箱</button>
+    </div>
+  </div>
+  <div id="banner-attention" class="banner attention">
+    <div id="attention-text"><strong>⏳ 沙箱终端正在等待工具审批确认</strong></div>
+    <div style="display:flex; gap:6px;">
+      <button data-quick-key="y" class="primary">放行 (y)</button>
+      <button data-quick-key="1">选项 1</button>
+      <button data-quick-key="n">拒绝 (n)</button>
+      <button data-quick-key="Escape">取消 (Esc)</button>
+      <button id="btn-goto-tui">查看终端</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: SEMANTIC MIRROR -->
+  <section id="view-mirror" class="view active">
+    <div class="subbar">
+      <div class="subbar-group">
+        <span id="languages">en-US ⇄ zh-CN</span>
+        <button id="btn-layout" aria-pressed="false" title="切换双语对照和单栏译文">仅译文</button>
+        <select id="sel-filter" aria-label="筛选对话">
+          <option value="all">全部对话</option>
+          <option value="model_final">仅回复</option>
+        </select>
+      </div>
+      <div class="subbar-group">
+        <input id="search-input" type="search" placeholder="搜索对话 (/)" aria-label="搜索对话" />
+        <span id="search-count" aria-live="polite"></span>
+        <details class="menu">
+          <summary>设置</summary>
+          <div class="popover">
+            <label>发送和回复语言
+              <select id="sel-sb-lang">
+                <option value="en-US">en-US (英文)</option>
+                <option value="zh-CN">zh-CN (简体中文)</option>
+                <option value="zh-TW">zh-TW (臺灣正體)</option>
+                <option value="ja-JP">ja-JP (日本語)</option>
+                <option value="de-DE">de-DE (Deutsch)</option>
+              </select>
+            </label>
+            <label>阅读语言
+              <select id="sel-mr-lang">
+                <option value="zh-CN">zh-CN (简体中文)</option>
+                <option value="zh-TW">zh-TW (繁體中文)</option>
+                <option value="en-US">en-US (English)</option>
+                <option value="ja-JP">ja-JP (日本語)</option>
+              </select>
+            </label>
+            <button id="btn-export">导出 Markdown</button>
+            <button id="btn-clear" class="ghost" title="仅清空当前页面，保留磁盘记录">清空当前视图</button>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <main id="feed">
+      <div id="empty-hint" class="setup-card">
+        <h2>开始双语对话</h2>
+        <p>在下方输入问题，先预览译文或直接发送。这里会并排显示原文与译文。要看工具执行过程，请打开云控制台。</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button id="btn-empty-tmux" class="primary">启动 Claude</button>
+          <button id="btn-empty-ping">测试翻译 API 连通性</button>
+        </div>
+        <div id="unconfigured-box" style="display:none; margin-top:14px;">
+          <div style="font-size:12.5px; color:var(--amber); margin-bottom:4px;">当前宿主机 <code>.secrets.env</code> 尚未配置翻译接口（补齐后重启 <code>fclaude.py airlock start</code> 即可）：</div>
+          <div class="secret-snippet" id="secret-tmpl">FCLAUDE_TRANSLATE_BASE_URL='https://你的中转接口/v1'
+FCLAUDE_TRANSLATE_API_KEY='sk-...'
+FCLAUDE_TRANSLATE_MODEL='gpt-6.3'</div>
+          <button id="btn-copy-tmpl" style="margin-top:6px;">复制 .secrets.env 模板</button>
+        </div>
+      </div>
+      <p id="no-results" hidden>没有匹配的对话</p>
+    </main>
+
+    <button id="btn-jump-bottom" class="jump-pill" type="button">↓ 有新译文</button>
+    <footer>
+      <div id="preview-box" class="preview-box">
+        <div class="composer-meta">
+          <span>编辑译文</span>
+          <div style="display:flex; gap:6px;">
+            <button id="btn-send-preview" class="primary">确认投递此译文</button>
+            <button id="btn-close-preview">收起 (Esc)</button>
+          </div>
+        </div>
+        <textarea id="preview-text"></textarea>
+      </div>
+
+    <div id="stream-text" hidden aria-live="off"></div>
+      <div class="composer-row">
+        <textarea id="input-text" rows="2" placeholder="Enter 发送 · Shift+Enter 换行 · ⌘/Ctrl+Enter 预览"></textarea>
+        <div class="composer-btns">
+          <button id="btn-send" class="primary">翻译并发送</button>
+          <button id="btn-preview">预览译文</button>
+        </div>
+      </div>
+
+      <div class="compose-options">
+        <button id="shortcuts" class="ghost" aria-expanded="false" aria-controls="shortcut-row">快捷操作</button>
+        <span id="char-count">0 字</span>
+        <span id="input-mode-badge" class="pill info">译为 en-US</span>
+        <select id="sel-mode" title="投递通道">
+          <option value="tmux">tmux 会话</option>
+          <option value="headless">独立轮次</option>
+          <option value="preview_only">仅记录不投递</option>
+        </select>
+      </div>
+      <div class="shortcuts-row" id="shortcut-row" hidden>
+        <div class="chips">
+          <span style="font-size:11.5px; color:var(--muted);">快捷填充:</span>
+          <button class="chip" data-snippet="请给出严格、完整的数学证明（清晰列出前提与每一步推导）：&#10;">数学证明</button>
+          <button class="chip" data-snippet="请审查当前改动的前端架构、边界条件与潜在缺陷，按严重程度列出结论：&#10;">代码审查</button>
+          <button class="chip" data-direct="/compact">/compact</button>
+          <button class="chip" data-direct="/status">/status</button>
+        </div>
+        <div class="raw-keys">
+          <span>原样按键直通:</span>
+          <button data-key="y">y</button>
+          <button data-key="n">n</button>
+          <button data-key="1">1</button>
+          <button data-key="2">2</button>
+          <button data-key="Enter">Enter</button>
+          <button data-key="Escape">Esc</button>
+          <button data-key="C-c">Ctrl+C</button>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- VIEW 2: LIVE SANDBOX TUI -->
+  <section id="view-tui" class="view">
+    <div class="tui-wrap">
+      <div class="tui-toolbar">
+        <div class="subbar-group">
+          <strong style="font-size:13.5px;">沙箱 tmux 实时画面（只读快照，沙箱内零侵入）</strong>
+          <span id="tui-state-pill" class="pill">检测中...</span>
+        </div>
+        <div class="subbar-group">
+          <button id="btn-tui-ensure-shell">启动 tmux Shell</button>
+          <button id="btn-tui-ensure-claude" class="primary">启动 tmux + claude</button>
+          <button id="btn-tui-copy">复制画面</button>
+          <button id="btn-tui-refresh">立即刷新</button>
+          <a href="/console" style="color:var(--accent);font-size:13px">打开交互控制台 ↗</a>
+        </div>
+      </div>
+      <pre id="tui-screen" class="tui-screen">尚未检测到沙箱 tmux 会话。点击右上角「启动 tmux + claude」或在宿主机运行 `python3 scripts/fclaude.py shell --tmux`。</pre>
+      <div class="composer-meta">
+        <div class="raw-keys">
+          <span>交互按键:</span>
+          <button data-key="y">y</button>
+          <button data-key="n">n</button>
+          <button data-key="1">1</button>
+          <button data-key="2">2</button>
+          <button data-key="3">3</button>
+          <button data-key="Up">↑</button>
+          <button data-key="Down">↓</button>
+          <button data-key="Tab">Tab</button>
+          <button data-key="Enter">Enter</button>
+          <button data-key="Escape">Esc</button>
+          <button data-key="C-c">Ctrl+C</button>
+        </div>
+        <span style="font-size:11.5px;">每 1.5s 自动刷新画面（切回「双语镜像」标签自动降低轮询频率）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: OPS & GUARD -->
+  <section id="view-ops" class="view">
+    <div class="ops-wrap">
+      <div class="ops-grid">
+        <div class="ops-card">
+          <h3><span>棱镜沙箱 · Prism Sandbox</span><button id="btn-ops-resume" class="danger" style="display:none">解冻沙箱</button></h3>
+          <div class="kv"><span>容器状态</span><code id="ops-sb-status">-</code></div>
+          <div class="kv"><span>运行引擎</span><code id="ops-sb-runtime">-</code></div>
+          <div class="kv"><span>熔断暂停</span><code id="ops-sb-paused">-</code></div>
+          <div class="kv"><span>当前 Profile</span><code id="ops-profile">-</code></div>
+        </div>
+        <div class="ops-card">
+          <h3><span>翻译网关（宿主机直连）</span><button id="btn-ops-ping">测试连通性</button></h3>
+          <div class="kv"><span>模型名称</span><code id="ops-tr-model">-</code></div>
+          <div class="kv"><span>上游主机</span><code id="ops-tr-host">-</code></div>
+          <div class="kv"><span>已跳过 Bash/工具步数</span><code id="ops-skipped">0</code></div>
+          <div class="kv"><span>队列 / 耗时</span><code id="ops-queue">0</code></div>
+        </div>
+      </div>
+
+      <div class="ops-card">
+        <h3><span>seccheck 内核行为熔断与追踪（behavior.jsonl）</span><button id="btn-ops-refresh">刷新</button></h3>
+        <div id="ops-behavior" class="log-list"><div style="color:var(--muted)">暂无记录</div></div>
+      </div>
+
+      <div class="ops-card">
+        <h3><span>网关出站与遥测审计（audit.jsonl · 已脱敏）</span></h3>
+        <div id="ops-audit" class="log-list"><div style="color:var(--muted)">暂无记录</div></div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <div id="reader-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong id="modal-title" style="font-size:14px;">专注阅读</strong>
+          <div class="modal-nav">
+            <button id="btn-modal-prev" type="button" title="上一条回复 (←)">← 上一条</button>
+            <span id="modal-pos"></span>
+            <button id="btn-modal-next" type="button" title="下一条回复 (→)">下一条 →</button>
+          </div>
+          <button id="btn-modal-toggle-lang" type="button">切换原文/译文</button>
+          <button id="btn-modal-font-down" type="button" aria-label="减小阅读字号">A−</button>
+          <button id="btn-modal-font-up" type="button" aria-label="增大阅读字号">A+</button>
+          <button id="btn-modal-copy" type="button">复制内容</button>
+        </div>
+        <button id="btn-modal-close" type="button">关闭 (Esc)</button>
+      </div>
+      <div id="modal-body" class="modal-body md"></div>
+    </div>
+  </div>
+
+  <div id="toast-root"></div>
+
+  <script src="/console/prism.js"></script>
+  <script>
+    const state = {
+      tab: 'mirror',
+      entries: [],
+      seenKeys: new Set(),
+      unreadCount: 0,
+      modalEntry: null,
+      modalPreferOrig: false,
+      status: {},
+      filter: 'all',
+      search: '',
+      katexReady: false,
+      lastTuiScreen: null,
+    };
+
+    const $ = id => document.getElementById(id);
+    const feedEl = $('feed');
+    const emptyHint = $('empty-hint');
+    const inputEl = $('input-text');
+    const previewBox = $('preview-box');
+    const previewText = $('preview-text');
+    const selSb = $('sel-sb-lang');
+    const selMr = $('sel-mr-lang');
+    const selMode = $('sel-mode');
+
+    function bindDisclosure(button, panel) {
+      button.onclick = () => {
+        panel.hidden = !panel.hidden;
+        button.setAttribute('aria-expanded', String(!panel.hidden));
+      };
+    }
+    bindDisclosure($('shortcuts'), $('shortcut-row'));
+
+    function closeMenus(target) {
+      document.querySelectorAll('.menu[open]').forEach(menu => {
+        if (!menu.contains(target) || target?.closest('button')) menu.open = false;
+      });
+    }
+    document.addEventListener('click', e => closeMenus(e.target));
+    if (localStorage.getItem('fclaude_layout') === 'mirror-only') {
+      document.body.classList.add('mirror-only');
+      $('btn-layout').setAttribute('aria-pressed', 'true');
+    }
+    if (localStorage.getItem('fclaude_mode')) selMode.value = localStorage.getItem('fclaude_mode');
+    if (Prism.key !== 'main') {
+      selMode.querySelector('[value="headless"]').disabled = true;
+      if (selMode.value === 'headless') selMode.value = 'tmux';
+    }
+    selMode.onchange = () => localStorage.setItem('fclaude_mode', selMode.value);
+
+    function toast(msg, kind = 'info') {
+      const el = document.createElement('div');
+      el.className = `toast ${kind}`;
+      el.textContent = msg;
+      $('toast-root').appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function copyText(text, btn) {
+      if (!navigator.clipboard) { toast('当前浏览器不支持剪贴板 API', 'err'); return; }
+      navigator.clipboard.writeText(text).then(() => {
+        if (btn) {
+          const prev = btn.dataset.prevLabel || btn.textContent;
+          btn.dataset.prevLabel = prev;
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          clearTimeout(btn._copyTimer);
+          btn._copyTimer = setTimeout(() => {
+            btn.textContent = prev;
+            btn.classList.remove('copied');
+          }, 1400);
+        } else {
+          toast('已复制到剪贴板', 'ok');
+        }
+      }).catch(() => toast('复制失败', 'err'));
+    }
+
+    function renderKatex(expr, displayMode) {
+      if (window.katex && typeof window.katex.renderToString === 'function') {
+        try {
+          return window.katex.renderToString(expr.trim(), { displayMode, throwOnError: false });
+        } catch (_) {}
+      }
+      return displayMode
+        ? `<div class="math-block"><code>$$${escapeHtml(expr)}$$</code></div>`
+        : `<code>$${escapeHtml(expr)}$</code>`;
+    }
+
+    function renderTableBlock(lines) {
+      const parseRow = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const headers = parseRow(lines[0]);
+      const rows = lines.slice(2).map(parseRow);
+      const ths = headers.map(h => `<th>${h}</th>`).join('');
+      const trs = rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+      return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    // Store raw code snippets by index for safe copy buttons
+    const codeRegistry = new Map();
+    let codeSeq = 0;
+
+    function renderMarkdown(raw) {
+      if (!raw) return '';
+      const slots = [];
+      const hold = html => { const id = slots.length; slots.push(html); return `\uE000SLOT_${id}\uE001`; };
+
+      let text = String(raw).replace(/\r\n/g, '\n');
+
+      // 1. Fenced code blocks with language badge & copy button
+      text = text.replace(/```([^\n]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const clean = code.replace(/\n$/, '');
+        const cid = `code_${++codeSeq}`;
+        codeRegistry.set(cid, clean);
+        const label = escapeHtml((lang || 'text').trim() || 'text');
+        return hold(
+          `<div class="code-wrap"><div class="code-head"><span>${label}</span>` +
+          `<button type="button" data-copy-code="${cid}">复制代码</button></div>` +
+          `<pre><code>${escapeHtml(clean)}</code></pre></div>`
+        );
+      });
+
+      // 2. Display math $$...$$ and \[...\]
+      text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => hold(`<div class="math-block">${renderKatex(expr, true)}</div>`));
+      text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => hold(`<div class="math-block">${renderKatex(expr, true)}</div>`));
+
+      // 3. Inline code
+      text = text.replace(/`([^`\n]+)`/g, (_, code) => hold(`<code>${escapeHtml(code)}</code>`));
+
+      // 4. Inline math \(...\) and $...$
+      text = text.replace(/\\\(([^\n]+?)\\\)/g, (_, expr) => hold(renderKatex(expr, false)));
+      text = text.replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (m, expr) => {
+        if (/^\d[\d,.\s]*(?:k|m|b|usd|rmb|cny|twd)?$/i.test(expr.trim())) return m;
+        return hold(renderKatex(expr, false));
+      });
+
+      // Escape all remaining prose before inline formatting (XSS-safe)
+      text = escapeHtml(text);
+
+      // Safe markdown links (https/http only)
+      text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, label, url) =>
+        hold(`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`)
+      );
+      text = text.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+      const blocks = text.split(/\n{2,}/).map(block => {
+        const t = block.trim();
+        if (!t) return '';
+        if (/^\uE000SLOT_\d+\uE001$/.test(t)) return t;
+        if (/^---+$/.test(t)) return '<hr>';
+        const lines = t.split('\n');
+        // GFM Table detection
+        if (lines.length >= 2 && lines[0].includes('|') && /^\|?[\s:-]+\|[\s|:-]*$/.test(lines[1].trim())) {
+          return renderTableBlock(lines);
+        }
+        // Blockquote
+        if (lines.every(l => l.trim().startsWith('&gt;'))) {
+          return `<blockquote>${lines.map(l => l.trim().replace(/^&gt;\s?/, '')).join('<br>')}</blockquote>`;
+        }
+        // Headings
+        if (lines.length === 1) {
+          if (t.startsWith('#### ')) return `<h4>${t.slice(5)}</h4>`;
+          if (t.startsWith('### ')) return `<h3>${t.slice(4)}</h3>`;
+          if (t.startsWith('## ')) return `<h2>${t.slice(3)}</h2>`;
+          if (t.startsWith('# ')) return `<h1>${t.slice(2)}</h1>`;
+        }
+        // Unordered list
+        if (lines.every(l => /^\s*[-*+] /.test(l))) {
+          return `<ul>${lines.map(l => `<li>${l.replace(/^\s*[-*+] /, '')}</li>`).join('')}</ul>`;
+        }
+        // Ordered list
+        if (lines.every(l => /^\s*\d+\. /.test(l))) {
+          return `<ol>${lines.map(l => `<li>${l.replace(/^\s*\d+\. /, '')}</li>`).join('')}</ol>`;
+        }
+        // Mixed heading + body lines inside one block
+        const htmlLines = lines.map(l => {
+          if (l.startsWith('### ')) return `<h3>${l.slice(4)}</h3>`;
+          if (l.startsWith('## ')) return `<h2>${l.slice(3)}</h2>`;
+          if (l.startsWith('# ')) return `<h1>${l.slice(2)}</h1>`;
+          return l;
+        });
+        return `<p>${htmlLines.join('<br>')}</p>`;
+      }).join('');
+
+      return blocks.replace(/\uE000SLOT_(\d+)\uE001/g, (_, idx) => slots[Number(idx)] || '');
+    }
+
+    window.__onKatexReady = () => {
+      state.katexReady = true;
+      rerenderFeed();
+    };
+
+    function fmtTime(ts) {
+      return ts ? new Date(ts * 1000).toLocaleTimeString() : '';
+    }
+
+    function entryMatchesFilter(entry) {
+      if (state.filter === 'model_final' && entry.kind !== 'model_final') return false;
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        const hay = `${entry.original_text || ''}\n${entry.translated_text || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function buildCard(entry) {
+      const card = document.createElement('section');
+      const isInbound = entry.kind === 'user_inbound';
+      card.className = 'card ' + (isInbound ? 'inbound' : 'model_final');
+      if (!entryMatchesFilter(entry)) card.classList.add('hidden');
+
+      const details = isInbound
+        ? [entry.dispatch?.mode]
+        : [entry.stop_reason, entry.tool_steps_skipped && `跳过 ${entry.tool_steps_skipped} 步工具`,
+           entry.latency_sec != null && `${entry.latency_sec}s`];
+      const leftTitle = (isInbound ? '输入' : '原文') + ' ' + escapeHtml(entry.source_lang);
+      const rightTitle = (isInbound ? '发送' : '译文') + ' ' + escapeHtml(entry.target_lang);
+      const available = hasTranslation(entry);
+      const errHtml = entry.error
+        ? `<div class="err-banner"><span>翻译提示: ${escapeHtml(entry.error)}</span></div>`
+        : '';
+
+      const primaryAction = isInbound
+        ? '<button type="button" class="btn-reuse">再次编辑</button>'
+        : '<button type="button" class="btn-focus">专注阅读</button>';
+      const actions = ['<button type="button" class="btn-copy-orig">复制原文</button>'];
+      if (!isInbound) {
+        actions.push(`<button type="button" class="btn-retranslate">重译为 ${escapeHtml(selMr.value)}</button>`);
+      }
+
+      card.innerHTML = `
+        <div class="card-head">
+          <strong class="author">${isInbound ? '我' : 'Claude'}</strong>
+          <time>${fmtTime(entry.ts)}</time>
+          ${entry.passthrough ? '原样发送' : entry.retranslated_of ? '已重译' : ''}
+          <div class="card-actions">
+            ${primaryAction}
+            <button type="button" class="btn-copy-trans" ${available ? '' : 'hidden'}>复制译文</button>
+            <button type="button" class="btn-more" aria-expanded="false">更多 ···</button>
+          </div>
+          <div class="card-extra" hidden>
+            ${actions.join('')}
+            ${details.filter(Boolean).map(value => `<span>${escapeHtml(value)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="panes">
+          <div class="pane pane-orig">
+            <div class="pane-label"><span>${leftTitle}</span></div>
+            <div class="md">${renderMarkdown(entry.original_text)}</div>
+          </div>
+          <div class="pane pane-trans">
+            <div class="pane-label">${available ? rightTitle : '暂无译文'}</div>
+            ${available ? `<div class="md">${renderMarkdown(entry.translated_text)}</div>`
+                        : `<div class="md fallback">${renderMarkdown(entry.original_text)}</div>`}
+            ${errHtml}
+          </div>
+        </div>`;
+
+      bindDisclosure(card.querySelector('.btn-more'), card.querySelector('.card-extra'));
+      card.querySelector('.btn-copy-trans').onclick = e => copyText(entry.translated_text || '', e.target);
+      card.querySelector('.btn-copy-orig').onclick = e => copyText(entry.original_text || '', e.target);
+      const reuseBtn = card.querySelector('.btn-reuse');
+      if (reuseBtn) {
+        reuseBtn.onclick = () => {
+          inputEl.value = entry.original_text || '';
+          inputEl.dispatchEvent(new Event('input'));
+          inputEl.focus();
+          toast('已回填历史提示词到输入框', 'info');
+        };
+      }
+      const focusBtn = card.querySelector('.btn-focus');
+      if (focusBtn) {
+        focusBtn.onclick = () => openReaderModal(entry);
+      }
+      const reBtn = card.querySelector('.btn-retranslate');
+      if (reBtn) {
+        reBtn.onclick = async () => {
+          reBtn.disabled = true;
+          reBtn.textContent = '重译中...';
+          try {
+            await postJson('/api/retranslate', {
+              id: entry.id || '',
+              message_id: entry.message_id || '',
+              mirror_language: selMr.value,
+            });
+            toast(`已重新翻译为 ${selMr.value}`, 'ok');
+          } catch (err) {
+            toast('重译失败: ' + err.message, 'err');
+          } finally {
+            reBtn.disabled = false;
+            reBtn.textContent = `重译为 ${selMr.value}`;
+          }
+        };
+      }
+      card.querySelectorAll('[data-copy-code]').forEach(btn => {
+        btn.onclick = () => copyText(codeRegistry.get(btn.dataset.copyCode) || '', btn);
+      });
+      return card;
+    }
+
+    function entryKey(entry) {
+      return entry.id || `${entry.kind || ''}:${entry.message_id || ''}:${entry.ts || ''}:${(entry.original_text || '').slice(0, 32)}`;
+    }
+
+    function isNearBottom() {
+      return feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight < 120;
+    }
+
+    function updateJumpPill() {
+      const btn = $('btn-jump-bottom');
+      if (state.tab !== 'mirror') {
+        btn.classList.remove('show', 'subtle');
+        return;
+      }
+      if (state.unreadCount > 0) {
+        btn.textContent = `↓ 有 ${state.unreadCount} 条新内容`;
+        btn.classList.remove('subtle');
+        btn.classList.add('show');
+        return;
+      }
+      const dist = feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight;
+      if (state.entries.length > 0 && dist > 360) {
+        btn.textContent = '↓ 跳到底部';
+        btn.classList.add('show', 'subtle');
+      } else {
+        btn.classList.remove('show', 'subtle');
+      }
+    }
+
+    feedEl.addEventListener('scroll', () => {
+      if (isNearBottom() && state.unreadCount > 0) {
+        state.unreadCount = 0;
+      }
+      updateJumpPill();
+    });
+    $('btn-jump-bottom').onclick = () => {
+      feedEl.scrollTop = feedEl.scrollHeight;
+      state.unreadCount = 0;
+      updateJumpPill();
+    };
+
+    function hasTranslation(entry) {
+      return (!entry.status || entry.status === 'ok') && !!entry.translated_text?.trim();
+    }
+
+    let readerFontSize = 15.5;
+    try {
+      const savedSize = Number(localStorage.getItem('fclaude_reader_font'));
+      if (savedSize >= 13 && savedSize <= 22) readerFontSize = savedSize;
+    } catch (_) {}
+    function applyReaderFont(size) {
+      readerFontSize = Math.max(13, Math.min(22, size));
+      $('modal-body').style.setProperty('--reader-size', readerFontSize + 'px');
+      try { localStorage.setItem('fclaude_reader_font', String(readerFontSize)); } catch (_) {}
+    }
+    applyReaderFont(readerFontSize);
+
+    function readableReplies() {
+      return state.entries.filter(e => e.kind === 'model_final' && entryMatchesFilter(e));
+    }
+    function updateReaderNavigation() {
+      const e = state.modalEntry;
+      if (!e) return;
+      const replies = readableReplies();
+      const idx = replies.indexOf(e);
+      $('btn-modal-prev').disabled = idx <= 0;
+      $('btn-modal-next').disabled = idx < 0 || idx >= replies.length - 1;
+      $('modal-pos').textContent = idx >= 0 && replies.length > 1 ? `${idx + 1} / ${replies.length}` : '';
+      $('btn-modal-prev').hidden = $('btn-modal-next').hidden = replies.length <= 1;
+    }
+    function readerShowsOriginal(entry) {
+      return state.modalPreferOrig || !hasTranslation(entry);
+    }
+    function renderReaderModal() {
+      const e = state.modalEntry;
+      if (!e) return;
+      const showOrig = readerShowsOriginal(e);
+      const available = hasTranslation(e);
+      const reason = e.status === 'error' ? '翻译失败' : '暂无译文';
+      $('modal-title').textContent = showOrig
+        ? `专注阅读 · ${available ? '' : reason + ' · '}原文${e.source_lang ? ' (' + e.source_lang + ')' : ''}`
+        : `专注阅读 · 译文 (${e.target_lang || ''})`;
+      updateReaderNavigation();
+      $('btn-modal-toggle-lang').hidden = !available;
+      $('btn-modal-toggle-lang').textContent = showOrig ? '切回译文' : '查看原文';
+      const content = showOrig ? (e.original_text || '') : e.translated_text;
+      const body = $('modal-body');
+      body.innerHTML = renderMarkdown(content);
+      body.scrollTop = 0;
+      body.querySelectorAll('[data-copy-code]').forEach(btn => {
+        btn.onclick = () => copyText(codeRegistry.get(btn.dataset.copyCode) || '', btn);
+      });
+    }
+
+    function openReaderModal(entry) {
+      state.modalEntry = entry;
+      state.modalPreferOrig = false;
+      renderReaderModal();
+      $('reader-modal').classList.add('open');
+    }
+    function stepReaderModal(delta) {
+      const replies = readableReplies();
+      const idx = replies.indexOf(state.modalEntry);
+      const next = idx >= 0 ? replies[idx + delta] : null;
+      if (!next) return;
+      state.modalEntry = next;
+      renderReaderModal();
+    }
+    function closeReaderModal() {
+      $('reader-modal').classList.remove('open');
+      state.modalEntry = null;
+    }
+    $('btn-modal-prev').onclick = () => stepReaderModal(-1);
+    $('btn-modal-next').onclick = () => stepReaderModal(1);
+    $('btn-modal-font-down').onclick = () => applyReaderFont(readerFontSize - 1);
+    $('btn-modal-font-up').onclick = () => applyReaderFont(readerFontSize + 1);
+    $('btn-modal-close').onclick = closeReaderModal;
+    $('reader-modal').onclick = e => { if (e.target === $('reader-modal')) closeReaderModal(); };
+    $('btn-modal-toggle-lang').onclick = () => {
+      if (!state.modalEntry || !hasTranslation(state.modalEntry)) return;
+      state.modalPreferOrig = !state.modalPreferOrig;
+      renderReaderModal();
+    };
+    $('btn-modal-copy').onclick = e => {
+      const ent = state.modalEntry;
+      if (!ent) return;
+      const txt = readerShowsOriginal(ent) ? (ent.original_text || '') : ent.translated_text;
+      copyText(txt, e.target);
+    };
+
+    function updateSearchCount() {
+      const el = $('search-count');
+      if (!el) return;
+      if (!state.search) { el.textContent = ''; return; }
+      const total = state.entries.filter(e => state.filter !== 'model_final' || e.kind === 'model_final').length;
+      const shown = feedEl.querySelectorAll('.card:not(.hidden)').length;
+      el.textContent = `${shown} / ${total}`;
+    }
+
+    function appendEntry(entry) {
+      const k = entryKey(entry);
+      if (state.seenKeys.has(k)) return;
+      state.seenKeys.add(k);
+      const stickBottom = isNearBottom() || state.entries.length === 0;
+      state.entries.push(entry);
+      if (entry.kind === 'model_final') updateReaderNavigation();
+      if (emptyHint) emptyHint.style.display = 'none';
+      const card = buildCard(entry);
+      feedEl.appendChild(card);
+      updateSearchCount();
+      if (card.classList.contains('hidden')) {
+        $('no-results').hidden = !!feedEl.querySelector('.card:not(.hidden)');
+        return;
+      }
+      $('no-results').hidden = true;
+      if (stickBottom) {
+        feedEl.scrollTop = feedEl.scrollHeight;
+      } else {
+        state.unreadCount++;
+        updateJumpPill();
+      }
+    }
+
+    function rerenderFeed() {
+      if (!state.entries.length) closeReaderModal();
+      else updateReaderNavigation();
+      const atEnd = isNearBottom();
+      feedEl.querySelectorAll('.card').forEach(c => c.remove());
+      $('no-results').hidden = true;
+      if (state.entries.length === 0) {
+        if (emptyHint) emptyHint.style.display = 'block';
+        updateSearchCount();
+        return;
+      }
+      if (emptyHint) emptyHint.style.display = 'none';
+      for (const e of state.entries) feedEl.appendChild(buildCard(e));
+      $('no-results').hidden = !!feedEl.querySelector('.card:not(.hidden)');
+      updateSearchCount();
+      if (atEnd) feedEl.scrollTop = feedEl.scrollHeight;
+      if (isNearBottom()) {
+        state.unreadCount = 0;
+        updateJumpPill();
+      }
+    }
+
+    async function postJson(url, body = {}) {
+      if (Prism.busy() && ['/api/send','/api/translate'].includes(url)) throw Error('正在暂存截图');
+      const res = await fetch(Prism.scope(url), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      state.tab = tab;
+      document.title = {
+        mirror: '棱镜双语镜像 · Prism Mirror',
+        tui: '棱镜终端预览 · Prism Terminal',
+        ops: '棱镜沙箱 · Prism Sandbox',
+      }[tab];
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
+      updateJumpPill();
+      if (tab === 'tui') refreshTui();
+      if (tab === 'ops') refreshOps();
+    }
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    $('btn-goto-tui').onclick = () => switchTab('tui');
+    $('btn-banner-ops').onclick = () => switchTab('ops');
+
+    // Status polling
+    let languageRevision=0;
+    async function refreshStatus(saved) {
+      const version=languageRevision;
+      try {
+        let s=saved;
+        if (!s?.sandbox_language) {
+          const res = await fetch(Prism.scope('/api/status'));
+          if (!res.ok) return;
+          s = await res.json();
+        }
+        if (version!==languageRevision) return;
+        state.status = s;
+        $('pill-profile').textContent = `profile: ${s.profile}`;
+        $('logo-dot').className = 'logo-dot' + (s.sandbox_paused ? ' paused' : '');
+
+        const pTmux = $('pill-tmux');
+        pTmux.textContent = s.tmux_attached ? `tmux: ${s.tmux_session} 在线` : `tmux: 未启动`;
+        pTmux.className = 'pill ' + (s.tmux_attached ? 'ok' : 'warn');
+
+        const pTr = $('pill-translator');
+        pTr.textContent = s.translator_configured ? `翻译: ${s.translator_model}` : '翻译未配置';
+        pTr.className = 'pill ' + (s.translator_configured ? 'ok' : 'err');
+        $('unconfigured-box').style.display = s.translator_configured ? 'none' : 'block';
+
+        $('pill-skipped').textContent = `已过滤 Bash/工具: ${s.tool_steps_skipped_total}`;
+
+        const pQ = $('pill-queue');
+        if (s.translating_now || s.queue_depth > 0) {
+          pQ.style.display = 'inline-flex';
+          pQ.textContent = `精翻中 ${s.translating_elapsed_sec || 0}s (队列 ${s.queue_depth})`;
+        } else {
+          pQ.style.display = 'none';
+        }
+
+        $('banner-paused').classList.toggle('show', !!s.sandbox_paused);
+        $('ops-dot').classList.toggle('show', !!s.sandbox_paused);
+
+        if (selSb.value !== s.sandbox_language) {
+          invalidatePreview();
+          selSb.value = s.sandbox_language;
+        }
+        Prism.resume(selSb.value,()=>{
+          preview={text:inputEl.value.trim(),sandbox_language:selSb.value};
+          previewBox.classList.add('active');
+        });
+        if (selMr.value !== s.mirror_language) selMr.value = s.mirror_language;
+        updateInputBadge();
+      } catch (_) {}
+    }
+
+    async function refreshTui() {
+      try {
+        const res = await fetch(Prism.scope('/api/tmux-screen?lines=90'));
+        if (!res.ok) return;
+        const d = await res.json();
+        const pill = $('tui-state-pill');
+        pill.textContent = d.attached ? `会话 ${d.session} 在线` : `会话 ${d.session} 未启动`;
+        pill.className = 'pill ' + (d.attached ? 'ok' : 'warn');
+        if (d.attached) {
+          const nextScreen = d.screen || '（终端画面为空）';
+          if (nextScreen !== state.lastTuiScreen) {
+            state.lastTuiScreen = nextScreen;
+            const pre = $('tui-screen');
+            const nearBottom = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 60;
+            pre.textContent = nextScreen;
+            if (nearBottom) pre.scrollTop = pre.scrollHeight;
+          }
+        } else {
+          state.lastTuiScreen = null;
+        }
+        $('banner-attention').classList.toggle('show', !!d.needs_attention);
+        $('tui-dot').classList.toggle('show', !!d.needs_attention);
+        if (d.needs_attention) {
+          $('attention-text').innerHTML = `<strong>⏳ 沙箱终端等待确认：</strong><code>${escapeHtml(d.attention_hint)}</code>`;
+        }
+      } catch (_) {}
+    }
+
+    async function refreshOps() {
+      try {
+        const res = await fetch(Prism.scope('/api/ops'));
+        if (!res.ok) return;
+        const d = await res.json();
+        const sb = d.sandbox || {};
+        $('ops-sb-status').textContent = sb.status || '-';
+        $('ops-sb-status').className = sb.running && !sb.paused ? 'ok' : sb.paused ? 'err' : '';
+        $('ops-sb-runtime').textContent = sb.runtime || '-';
+        $('ops-sb-paused').textContent = sb.paused ? '已冻结 (PAUSED)' : '正常';
+        $('ops-sb-paused').className = sb.paused ? 'err' : 'ok';
+        $('ops-profile').textContent = state.status.profile || '-';
+        $('ops-tr-model').textContent = state.status.translator_model || '-';
+        $('ops-tr-host').textContent = state.status.translator_host || '未配置';
+        $('ops-skipped').textContent = String(state.status.tool_steps_skipped_total || 0);
+        $('ops-queue').textContent = `${state.status.queue_depth || 0} / ${state.status.translating_elapsed_sec || 0}s`;
+        $('btn-ops-resume').style.display = sb.paused ? 'inline-flex' : 'none';
+
+        const behEl = $('ops-behavior');
+        behEl.innerHTML = (d.recent_behavior || []).length === 0
+          ? '<div style="color:var(--muted)">暂无内核追踪记录</div>'
+          : d.recent_behavior.map(b => {
+              const isV = b.kind === 'behavior_violation';
+              const detail = isV ? `⚠ ${b.reason} → action=${b.action} (${b.binary || ''})` : `${b.kind}: ${b.binary || b.remote || b.process || ''}`;
+              return `<div class="log-row ${isV ? 'violation' : ''}"><span>${escapeHtml(detail)}</span><span>${fmtTime(b.ts)}</span></div>`;
+            }).join('');
+
+        const audEl = $('ops-audit');
+        audEl.innerHTML = (d.recent_audit || []).length === 0
+          ? '<div style="color:var(--muted)">暂无网关审计记录</div>'
+          : d.recent_audit.map(a => {
+              const desc = `[${a.kind}] ${a.method || ''} ${a.host || a.qname || ''} ${a.status || a.action || ''} ${a.utls ? 'uTLS:' + a.utls : ''} ${a.http_version || ''}`.trim();
+              return `<div class="log-row"><span>${escapeHtml(desc)}</span><span>${fmtTime(a.ts)}</span></div>`;
+            }).join('');
+      } catch (_) {}
+    }
+
+    // Composer live detection & auto-grow
+    function isPassthroughLocal(s) {
+      const t = s.trim();
+      if (!t) return false;
+      if (t.startsWith('/') || t.startsWith('!')) return true;
+      return /^(y|n|yes|no|ok|1|2|3|4|5|6|7|8|9|allow|deny|cancel)$/i.test(t);
+    }
+    function updateInputBadge() {
+      $('languages').textContent = selSb.value + ' ⇄ ' + selMr.value;
+      feedEl.querySelectorAll('.btn-retranslate:not(:disabled)').forEach(button => {
+        const label = '重译为 ' + selMr.value;
+        if (button.textContent !== label) button.textContent = label;
+      });
+      const val = inputEl.value;
+      $('char-count').textContent = `${val.length} 字`;
+      const badge = $('input-mode-badge');
+      if (isPassthroughLocal(val)) {
+        badge.textContent = '原样发送';
+        badge.className = 'pill warn';
+      } else {
+        badge.textContent = `译为 ${selSb.value}`;
+        badge.className = 'pill info';
+      }
+    }
+    inputEl.addEventListener('input', () => {
+      invalidatePreview();
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(200, Math.max(56, inputEl.scrollHeight)) + 'px';
+      updateInputBadge();
+    });
+
+    let earlier=false, exhausted=false;
+    feedEl.addEventListener('scroll', async()=>{
+      const anchor=state.entries[0]?.id;
+      if(earlier || exhausted || !anchor || feedEl.scrollTop>48) return;
+      earlier=true;
+      try {
+        const resp=await fetch(Prism.scope('/api/history?before='+encodeURIComponent(anchor)));
+        if(!resp.ok) throw Error();
+        const {items}=await resp.json();
+        if(state.entries[0]?.id!==anchor) return;
+        const older=items.filter(e=>!state.seenKeys.has(entryKey(e)));
+        if(!older.length){exhausted=true;return;}
+        const top=feedEl.scrollTop, height=feedEl.scrollHeight;
+        for(const row of older) state.seenKeys.add(entryKey(row));
+        state.entries.unshift(...older);
+        rerenderFeed();
+        feedEl.scrollTop=top+feedEl.scrollHeight-height;
+      } catch { toast('加载更早记录失败','err'); }
+      finally {earlier=false;}
+    });
+    // Actions
+    $('btn-layout').onclick = () => setLayout(document.body.classList.contains('mirror-only')?'auto':'mirror');
+    window.addEventListener('prism-layout',e=>setLayout(e.detail));
+    function setLayout(mode) {
+      const atEnd = isNearBottom();
+      const top = feedEl.getBoundingClientRect().top;
+      const first = !atEnd && [...feedEl.querySelectorAll('.card:not(.hidden)')]
+        .find(card => card.getBoundingClientRect().bottom > top);
+      const offset = first && first.getBoundingClientRect().top;
+      document.body.dataset.layout=mode;
+      const only = document.body.classList.toggle('mirror-only',mode==='mirror');
+      if (atEnd) feedEl.scrollTop = feedEl.scrollHeight;
+      else if (first) feedEl.scrollTop += first.getBoundingClientRect().top - offset;
+      $('btn-layout').setAttribute('aria-pressed', String(only));
+      localStorage.setItem('fclaude_layout', only ? 'mirror-only' : 'dual');
+    };
+    $('sel-filter').onchange = e => { state.filter = e.target.value; rerenderFeed(); };
+    $('search-input').oninput = e => { state.search = e.target.value.trim(); rerenderFeed(); };
+    $('search-input').addEventListener('keydown', e => {
+      if (e.key === 'Escape' && $('search-input').value) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('search-input').value = '';
+        state.search = '';
+        rerenderFeed();
+      }
+    });
+    $('btn-clear').onclick = () => { state.entries = []; state.seenKeys.clear(); state.unreadCount = 0; updateJumpPill(); rerenderFeed(); toast('已清空当前视图', 'info'); };
+    $('btn-export').onclick = () => {
+      if (!state.entries.length) { toast('暂无可导出的镜像内容', 'info'); return; }
+      const md = state.entries.map(e => {
+        const who = e.kind === 'user_inbound' ? 'User' : 'Assistant (Final Output)';
+        return `## ${who} (${fmtTime(e.ts)})\n\n${e.translated_text || e.original_text || ''}\n`;
+      }).join('\n---\n\n');
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `prism-mirror-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('已导出 Markdown 文件', 'ok');
+    };
+
+    async function updateLangs() {
+      try {
+        await postJson('/api/config', { sandbox_language: selSb.value, mirror_language: selMr.value });
+        updateInputBadge();
+        toast(`发送和回复 ${selSb.value} · 阅读 ${selMr.value}`, 'ok');
+      } catch (e) { toast('语言切换失败: ' + e.message, 'err'); }
+    }
+    selSb.onchange = () => { invalidatePreview(); return updateLangs(); };
+    selMr.onchange = updateLangs;
+
+    let preview = null;
+    function invalidatePreview() {
+      if (preview) Prism.changed();
+      preview = null;
+      previewText.value = '';
+      previewBox.classList.remove('active');
+      $('btn-preview').disabled = Prism.busy();
+      $('btn-preview').textContent = '预览译文';
+    }
+
+    function matchesInput(draft) {
+      return draft && draft.text === inputEl.value.trim() && draft.sandbox_language === selSb.value;
+    }
+
+    let posting = false;
+    window.addEventListener('prism-upload',()=>{
+      $('btn-preview').disabled=Prism.busy() || Boolean(preview && !previewText.value);
+      $('btn-send').disabled=$('btn-send-preview').disabled=Prism.busy() || posting;
+    });
+    async function doPreview() {
+      if(Prism.busy())return toast('正在暂存截图','info');
+      if(posting || matchesInput(preview)) return Prism.reopen();
+      const text = inputEl.value.trim();
+      invalidatePreview();
+      if (!text) return;
+      const draft = { text, sandbox_language: selSb.value };
+      preview = draft;
+      const btn = $('btn-preview');
+      btn.disabled = true;
+      btn.textContent = '翻译中...';
+      try {
+        const res = await postJson('/api/translate', draft);
+        if (preview !== draft || !matchesInput(draft)) return;
+        previewText.value = res.translated_text;
+        Prism.reviewed(selSb.value);
+        previewBox.classList.add('active');
+        toast(res.passthrough ? '命令直通（未翻译）' : `预览就绪 (${res.latency_sec}s)`, 'ok');
+      } catch (e) {
+        if (preview === draft) {
+          invalidatePreview();
+          toast('翻译失败: ' + e.message, 'err');
+        }
+      } finally {
+        if (preview === draft) {
+          btn.disabled = false;
+          btn.textContent = '预览译文';
+        }
+      }
+    }
+    $('btn-preview').onclick = doPreview;
+    $('btn-close-preview').onclick = invalidatePreview;
+
+    async function doTranslateAndSend() {
+      if(posting || Prism.busy()) return;
+      const text=inputEl.value.trim(), draft=preview;
+      if(!text) return;
+      const body={text, sandbox_language:selSb.value,mode:selMode.value};
+      if(draft) {
+        if(!matchesInput(draft) || !previewBox.classList.contains('active')) return;
+        body.translated_text=previewText.value.trim();
+        if(!body.translated_text) return toast('译文为空','err');
+      }
+      posting=true;
+      const buttons=[$('btn-send'),$('btn-send-preview')];
+      buttons.forEach(btn=>btn.disabled=true);
+      $('btn-send').textContent='发送中…';
+      try {
+        const result=await Prism.deliver(body,data=>postJson('/api/send',data));
+        if(inputEl.value.trim()===text && preview===draft &&
+           (!draft || previewText.value.trim()===body.translated_text)) {
+          inputEl.value='';
+          inputEl.dispatchEvent(new Event('input'));
+        }
+        toast(result.duplicate?'已确认此前投递，未重复发送':'已送入沙箱','ok');
+      } catch(e) { toast(e.message+' · 草稿保留，请核对终端','err'); }
+      finally {
+        posting=false;
+        buttons.forEach(btn=>btn.disabled=false);
+        $('btn-send').textContent='翻译并发送';
+      }
+    }
+    $('btn-send-preview').onclick=()=>preview && doTranslateAndSend();
+    $('btn-send').onclick=doTranslateAndSend;
+    inputEl.addEventListener('keydown',e=>{
+      if(e.isComposing || e.keyCode===229) return;
+      if(e.key==='Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if(e.repeat) return;
+        if(preview || e.metaKey || e.ctrlKey || inputEl.value.includes('\n')) doPreview();
+        else doTranslateAndSend();
+      } else if((e.metaKey||e.ctrlKey) && e.shiftKey && e.key.toLowerCase()==='p'){
+        e.preventDefault();doPreview();
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.isComposing || document.querySelector('dialog[open]')) return;
+      if ($('reader-modal').classList.contains('open')) {
+        if (e.key === 'Escape') { closeReaderModal(); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepReaderModal(-1); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepReaderModal(1); return; }
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (document.querySelector('.menu[open]')) closeMenus(null);
+        else if (preview) invalidatePreview();
+        return;
+      }
+      if (state.tab === 'mirror' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        $('search-input').focus();
+        $('search-input').select();
+        return;
+      }
+      if (state.tab === 'mirror' && e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+          !e.target.closest('input, textarea, select, [contenteditable]')) {
+        e.preventDefault();
+        $('search-input').focus();
+      }
+    });
+
+    // Quick chips
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.onclick = async () => {
+        if (btn.dataset.direct) {
+          try {
+            await Prism.deliver({text:btn.dataset.direct, mode:selMode.value, sandbox_language:selSb.value},data=>postJson('/api/send',data),true);
+            toast(`已直通命令 ${btn.dataset.direct}`, 'ok');
+          } catch (e) { toast(e.message, 'err'); }
+        } else if (btn.dataset.snippet) {
+          inputEl.value = btn.dataset.snippet + inputEl.value;
+          inputEl.focus();
+          inputEl.dispatchEvent(new Event('input'));
+        }
+      };
+    });
+
+    // Raw keys (composer, TUI, and attention banner)
+    async function sendKey(k) {
+      try {
+        await postJson('/api/raw-key', { key: k });
+        toast(`已直通按键: ${k}`, 'ok');
+        setTimeout(refreshTui, 350);
+      } catch (e) { toast('按键失败: ' + e.message, 'err'); }
+    }
+    document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => sendKey(b.dataset.key));
+    document.querySelectorAll('[data-quick-key]').forEach(b => b.onclick = () => sendKey(b.dataset.quickKey));
+
+    // Ensure tmux / ping / resume / copy template
+    window.addEventListener('prism-languages', e=>{languageRevision++;refreshStatus(e.detail);});
+    window.addEventListener('prism-closed', refreshStatus);
+    window.addEventListener('prism-restored', refreshStatus);
+    async function ensureTmux(launchClaude) {
+      try {
+        const r = await postJson('/api/tmux-ensure', { launch_claude: launchClaude });
+        if (r.created) toast(`已创建沙箱 tmux (${r.session})${r.launched_claude ? ' 并启动 claude' : ''}`, 'ok');
+        else if (r.manual_launch_required) toast('已保留 Shell 输入，请在原生终端检查当前行后手动启动 claude', 'info');
+        else if (r.already_running_claude) toast(`沙箱 tmux (${r.session}) 中 claude 已在运行`, 'info');
+        else if (r.busy_command) toast(`tmux 当前正运行 ${r.busy_command}，未强制覆盖启动 claude`, 'info');
+        else toast(`沙箱 tmux (${r.session}) 已在线`, 'ok');
+        refreshStatus();
+        setTimeout(refreshTui, 400);
+      } catch (e) { toast(e.message, 'err'); }
+    }
+    $('btn-empty-tmux').onclick = () => ensureTmux(true);
+    $('btn-tui-ensure-shell').onclick = () => ensureTmux(false);
+    $('btn-tui-ensure-claude').onclick = () => ensureTmux(true);
+    $('btn-tui-copy').onclick = e => copyText($('tui-screen').textContent || '', e.currentTarget);
+    $('btn-tui-refresh').onclick = refreshTui;
+
+    async function doPing() {
+      toast('正在测试宿主机翻译 API 连通性...', 'info');
+      try {
+        const r = await postJson('/api/test-translator', {});
+        toast(`连通正常 (${r.model}, ${r.latency_sec}s): ${r.sample_out}`, 'ok');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+    $('btn-empty-ping').onclick = doPing;
+    $('btn-ops-ping').onclick = doPing;
+    $('btn-copy-tmpl').onclick = e => copyText($('secret-tmpl').textContent, e.target);
+
+    async function doResume() {
+      try {
+        await postJson('/api/resume', {});
+        toast('沙箱已解冻恢复运行', 'ok');
+        refreshStatus();
+        refreshOps();
+      } catch (e) { toast('解冻失败: ' + e.message, 'err'); }
+    }
+    $('btn-banner-resume').onclick = doResume;
+    $('btn-ops-resume').onclick = doResume;
+    $('btn-ops-refresh').onclick = refreshOps;
+
+    // Live SSE feed with reconnect status indicator & dedup on reconnect
+    const es = new EventSource(Prism.scope('/api/events'));
+    es.onopen = () => {
+      const p = $('pill-sse');
+      p.textContent = '在线';
+      p.className = 'pill ok';
+    };
+    es.onerror = () => {
+      const p = $('pill-sse');
+      p.textContent = '重连中…';
+      p.className = 'pill warn';
+    };
+    es.onmessage = ev => {
+      try { const record=JSON.parse(ev.data); if (!Prism.consume(record)) appendEntry(record); } catch (_) {}
+    };
+
+    refreshStatus();
+    refreshTui();
+    let tuiTick = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        refreshStatus();
+        if (state.tab === 'tui') refreshTui();
+        if (state.tab === 'ops') refreshOps();
+      }
+    });
+    setInterval(() => {
+      if (document.hidden) return;
+      refreshStatus();
+    }, 3000);
+    setInterval(() => {
+      if (document.hidden) return;
+      tuiTick++;
+      if (state.tab === 'tui') refreshTui();
+      else if (state.status.tmux_attached && tuiTick % 3 === 0) refreshTui();
+    }, 1500);
+    setInterval(() => {
+      if (!document.hidden && state.tab === 'ops') refreshOps();
+    }, 4500);
+  </script>
+</body>
+</html>
